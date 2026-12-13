@@ -3,7 +3,9 @@ import { describe, it } from "node:test";
 import {
   buildDotBar,
   formatChineseYearSummary,
+  formatDays,
   formatPercent,
+  formatWeekStarts,
   formatYearSummary,
   getYearProgressMetrics,
   isLeapYear,
@@ -64,7 +66,7 @@ describe("date-progress calculations", () => {
     assert.equal(sunday.weeksRemaining, 0);
     assert.equal(sunday.weekYear, 2024);
     const lastDay = getYearProgressMetrics(new Date(2024, 11, 31), "iso");
-    assert.match(formatYearSummary(lastDay), /2024 Year Progress: 100%.*2025-W1\/52/);
+    assert.match(formatYearSummary(lastDay), /2024 Year Progress · 100%.*Week 1 of 52 \(ISO 2025\)/);
     assert.match(formatChineseYearSummary(lastDay), /2024 年进度 100%.*2025 年第 1 周/);
   });
 
@@ -99,15 +101,35 @@ describe("date-progress calculations", () => {
     assert.equal(buildDotBar(1, 12), "●●●●●●●●●●●●");
   });
 
+  it("uses singular days and describes future week starts at year boundaries", () => {
+    assert.equal(formatDays(0), "0 days");
+    assert.equal(formatDays(1), "1 day");
+    assert.equal(formatDays(2), "2 days");
+    const dec30 = getYearProgressMetrics(new Date(2024, 11, 30));
+    assert.match(formatYearSummary(dec30), /1 day left/);
+    assert.equal(formatWeekStarts(dec30), "Last week of 2024");
+    assert.equal(
+      formatWeekStarts(getYearProgressMetrics(new Date(2024, 11, 29))),
+      "1 more week starts before the end of 2024",
+    );
+    assert.equal(
+      formatWeekStarts(getYearProgressMetrics(new Date(2026, 11, 14))),
+      "2 more weeks start before the end of 2026",
+    );
+  });
+
   it("formats dot bars and summary strings cleanly", () => {
     assert.equal(buildDotBar(0.09, 10), "●○○○○○○○○○");
     assert.equal(buildDotBar(0.5, 12), "●●●●●●○○○○○○");
 
     const metrics = getYearProgressMetrics(new Date(2026, 11, 11, 9, 0, 0), "iso");
-    assert.match(formatYearSummary(metrics, 0), /2026 Year Progress: 95%.*Day 345\/365.*20d left.*W50\/53.*Q4/);
-    assert.match(
+    assert.equal(
+      formatYearSummary(metrics, 0),
+      "2026 Year Progress · 95% · Day 345 of 365 · 20 days left · Week 50 of 53 · Q4",
+    );
+    assert.equal(
       formatChineseYearSummary(metrics, 1),
-      /2026 年进度 94\.5%.*第 345\/365 天.*剩 20 天.*第 50 周.*第 4 季度/,
+      "2026 年进度 94.5%｜345 / 365 天｜剩余 20 天｜第 50 周｜第四季度",
     );
   });
 

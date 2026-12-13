@@ -186,19 +186,31 @@ export function buildDotBar(fraction: number, dotCount: number = 10): string {
   return "●".repeat(filled) + "○".repeat(safeCount - filled);
 }
 
+export function formatDays(days: number): string {
+  return `${days} ${days === 1 ? "day" : "days"}`;
+}
+
+export function formatWeekStarts({ year, weeksRemaining }: YearProgressMetrics): string {
+  if (weeksRemaining === 0) return `Last week of ${year}`;
+  const phrase = weeksRemaining === 1 ? "1 more week starts" : `${weeksRemaining} more weeks start`;
+  return `${phrase} before the end of ${year}`;
+}
+
 export function formatWeekNumber({ year, weekYear, weekNumber }: YearProgressMetrics): string {
   return year === weekYear ? `W${weekNumber}` : `${weekYear}-W${weekNumber}`;
 }
 
 export function formatYearSummary(metrics: YearProgressMetrics, decimalPlaces: 0 | 1 = 0): string {
   const percent = formatPercent(metrics.yearFraction, decimalPlaces);
-  return `${metrics.year} Year Progress: ${percent} · Day ${metrics.dayOfYear}/${metrics.totalDays} (${metrics.daysRemaining}d left) · ${formatWeekNumber(metrics)}/${metrics.totalWeeks} · Q${metrics.quarter}`;
+  const weekYear = metrics.weekYear === metrics.year ? "" : ` (ISO ${metrics.weekYear})`;
+  return `${metrics.year} Year Progress · ${percent} · Day ${metrics.dayOfYear} of ${metrics.totalDays} · ${formatDays(metrics.daysRemaining)} left · Week ${metrics.weekNumber} of ${metrics.totalWeeks}${weekYear} · Q${metrics.quarter}`;
 }
 
 export function formatChineseYearSummary(metrics: YearProgressMetrics, decimalPlaces: 0 | 1 = 0): string {
   const percent = formatPercent(metrics.yearFraction, decimalPlaces);
   const weekYear = metrics.weekYear === metrics.year ? "" : `${metrics.weekYear} 年`;
-  return `${metrics.year} 年进度 ${percent}｜第 ${metrics.dayOfYear}/${metrics.totalDays} 天（剩 ${metrics.daysRemaining} 天）｜${weekYear}第 ${metrics.weekNumber} 周｜第 ${metrics.quarter} 季度`;
+  const quarter = ["一", "二", "三", "四"][metrics.quarter - 1];
+  return `${metrics.year} 年进度 ${percent}｜${metrics.dayOfYear} / ${metrics.totalDays} 天｜剩余 ${metrics.daysRemaining} 天｜${weekYear}第 ${metrics.weekNumber} 周｜第${quarter}季度`;
 }
 
 export function msUntilNextLocalMidnight(now: Date = new Date()): number {

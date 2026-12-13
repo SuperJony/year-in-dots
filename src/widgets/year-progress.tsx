@@ -12,8 +12,10 @@ import { useLocalDate } from "../hooks/use-local-date";
 import {
   buildDotBar,
   formatChineseYearSummary,
+  formatDays,
   formatPercent,
   formatWeekNumber,
+  formatWeekStarts,
   formatYearSummary,
   getYearProgressMetrics,
 } from "../lib/date-progress";
@@ -40,7 +42,9 @@ export default function YearProgressWidget() {
   const summaryEn = formatYearSummary(metrics, decimalPlaces);
   const summaryZh = formatChineseYearSummary(metrics, decimalPlaces);
   const weekDescription = `${weekStandard.toUpperCase()} Week ${metrics.weekNumber} of ${metrics.totalWeeks} (${metrics.weekYear})`;
-  const weeksLeft = `${metrics.weeksRemaining} ${metrics.weeksRemaining === 1 ? "week" : "weeks"} left in ${metrics.year}`;
+  const weekStarts = formatWeekStarts(metrics);
+  const daysLeft = formatDays(metrics.daysRemaining);
+  const quarterDaysLeft = formatDays(metrics.quarterDaysRemaining);
 
   const yearMiniIcon = buildMiniDotMatrixIcon(metrics.yearFraction);
   const quarterMiniIcon = buildQuarterDotIcon(metrics.quarter);
@@ -72,7 +76,7 @@ export default function YearProgressWidget() {
         accessories={[
           {
             text: { value: yearPercent, color: Color.PrimaryText },
-            tooltip: `Day ${metrics.dayOfYear}/${metrics.totalDays} · ${metrics.daysRemaining}d left · ${formatWeekNumber(metrics)} · Q${metrics.quarter}`,
+            tooltip: `Day ${metrics.dayOfYear} of ${metrics.totalDays} · ${metrics.daysRemaining}d left · ${formatWeekNumber(metrics)} · Q${metrics.quarter}`,
           },
         ]}
         actions={
@@ -96,15 +100,15 @@ export default function YearProgressWidget() {
         accessories={[
           {
             text: `${metrics.daysRemaining}d left`,
-            tooltip: `${metrics.daysRemaining} days remaining in ${metrics.year}`,
+            tooltip: `${daysLeft} remaining in ${metrics.year}`,
           },
         ]}
         actions={
           <ActionPanel>
             <Action title="Open Full Dot Matrix" icon={Icon.AppWindowGrid3x3} onAction={openDetailView} />
             <Action.CopyToClipboard
-              title="Copy Day Progress"
-              content={`Day ${metrics.dayOfYear}/${metrics.totalDays} (${metrics.daysRemaining} days left in ${metrics.year})`}
+              title="Copy Day of Year"
+              content={`Day ${metrics.dayOfYear} of ${metrics.totalDays} (${daysLeft} left in ${metrics.year})`}
             />
           </ActionPanel>
         }
@@ -121,13 +125,13 @@ export default function YearProgressWidget() {
         accessories={[
           {
             text: `${metrics.weeksRemaining}w left`,
-            tooltip: weeksLeft,
+            tooltip: weekStarts,
           },
         ]}
         actions={
           <ActionPanel>
             <Action title="Open Full Dot Matrix" icon={Icon.AppWindowGrid3x3} onAction={openDetailView} />
-            <Action.CopyToClipboard title="Copy Week Progress" content={`${weekDescription} · ${weeksLeft}`} />
+            <Action.CopyToClipboard title="Copy Week Progress" content={`${weekDescription} · ${weekStarts}`} />
           </ActionPanel>
         }
       />
@@ -143,7 +147,7 @@ export default function YearProgressWidget() {
         accessories={[
           {
             text: `${metrics.quarterDaysRemaining}d left`,
-            tooltip: `${metrics.quarterDaysRemaining} days remaining in Q${metrics.quarter}`,
+            tooltip: `${quarterDaysLeft} remaining in Q${metrics.quarter}`,
           },
         ]}
         actions={
@@ -151,7 +155,7 @@ export default function YearProgressWidget() {
             <Action title="Open Full Dot Matrix" icon={Icon.AppWindowGrid3x3} onAction={openDetailView} />
             <Action.CopyToClipboard
               title="Copy Quarter Progress"
-              content={`Q${metrics.quarter} ${metrics.year}: ${quarterPercent} (${metrics.quarterDaysRemaining} days left)`}
+              content={`Q${metrics.quarter} ${metrics.year}: ${quarterPercent} (${quarterDaysLeft} left)`}
             />
           </ActionPanel>
         }

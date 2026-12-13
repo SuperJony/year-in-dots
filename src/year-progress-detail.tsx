@@ -13,6 +13,7 @@ import { useLocalDate } from "./hooks/use-local-date";
 import {
   buildDotBar,
   formatChineseYearSummary,
+  formatDays,
   formatPercent,
   formatYearSummary,
   getYearProgressMetrics,
@@ -53,28 +54,28 @@ export default function YearProgressDetailCommand() {
           <Detail.Metadata.Label title={`Year Progress · ${viewLabel}`} text={`${yearPercent}  ${dotBar}`} />
           <Detail.Metadata.Label
             title={metrics.isLeapYear ? "Day of Year · Leap Year" : "Day of Year"}
-            text={`Day ${metrics.dayOfYear} of ${metrics.totalDays}`}
+            text={`${metrics.dayOfYear} of ${metrics.totalDays}`}
             icon={{ source: Icon.Calendar, tintColor: Color.Blue }}
           />
           <Detail.Metadata.Label
             title="Days Remaining"
-            text={`${metrics.daysRemaining} days left`}
+            text={formatDays(metrics.daysRemaining)}
             icon={{ source: Icon.Hourglass, tintColor: Color.Orange }}
           />
           <Detail.Metadata.Separator />
           <Detail.Metadata.Label
-            title={`Current Week (${weekStandard.toUpperCase()}${weekYear})`}
-            text={`W${metrics.weekNumber} / ${metrics.totalWeeks} · ${metrics.weeksRemaining}w left`}
+            title={`Week (${weekStandard.toUpperCase()}${weekYear})`}
+            text={`${metrics.weekNumber} of ${metrics.totalWeeks} · ${metrics.weeksRemaining}w left`}
             icon={{ source: Icon.Clock, tintColor: Color.Purple }}
           />
           <Detail.Metadata.Label
-            title="Current Quarter"
+            title="Quarter"
             text={`Q${metrics.quarter} · ${quarterPercent} · ${metrics.quarterDaysRemaining}d left`}
             icon={{ source: Icon.CircleProgress, tintColor: Color.Green }}
           />
           <Detail.Metadata.Label
-            title="Current Month"
-            text={`${metrics.monthName} · ${metrics.dayOfMonth}/${metrics.monthTotalDays} (${monthPercent})`}
+            title="Month"
+            text={`${metrics.monthName} · ${metrics.dayOfMonth} of ${metrics.monthTotalDays} · ${monthPercent}`}
           />
         </Detail.Metadata>
       }
