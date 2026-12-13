@@ -55,15 +55,15 @@ export default function YearProgressWidget() {
       layout={Widget.List.Layout.Tiles}
       actions={
         <ActionPanel>
-          <Action title="Open Full Dot Matrix" icon={Icon.AppWindowGrid3x3} onAction={openDetailView} />
+          <Action title="View Year Progress" icon={Icon.AppWindowGrid3x3} onAction={openDetailView} />
           <Action.CopyToClipboard title="Copy Year Summary" content={summaryEn} />
-          <Action.CopyToClipboard title="Copy Year Summary (中文)" content={summaryZh} />
-          <Action title="Refresh Now" icon={Icon.ArrowClockwise} onAction={refresh} />
-          <Action title="Configure Widget" icon={Icon.Gear} onAction={openExtensionPreferences} />
+          <Action.CopyToClipboard title="Copy Year Summary in Chinese" content={summaryZh} />
+          <Action title="Refresh" icon={Icon.ArrowClockwise} onAction={refresh} />
+          <Action title="Open Extension Preferences" icon={Icon.Gear} onAction={openExtensionPreferences} />
         </ActionPanel>
       }
     >
-      <Widget.EmptyState title="Year Progress" subtitle="Open to view dot-matrix progress" />
+      <Widget.EmptyState title="Year Progress" subtitle="Open to see your year in dots." />
 
       <Widget.List.Item
         id="year"
@@ -81,10 +81,10 @@ export default function YearProgressWidget() {
         ]}
         actions={
           <ActionPanel>
-            <Action title="Open Full Dot Matrix" icon={Icon.AppWindowGrid3x3} onAction={openDetailView} />
+            <Action title="View Year Progress" icon={Icon.AppWindowGrid3x3} onAction={openDetailView} />
             <Action.CopyToClipboard title="Copy Year Summary" content={summaryEn} />
-            <Action.CopyToClipboard title="Copy Year Summary (中文)" content={summaryZh} />
-            <Action title="Configure Widget" icon={Icon.Gear} onAction={openExtensionPreferences} />
+            <Action.CopyToClipboard title="Copy Year Summary in Chinese" content={summaryZh} />
+            <Action title="Open Extension Preferences" icon={Icon.Gear} onAction={openExtensionPreferences} />
           </ActionPanel>
         }
       />
@@ -105,7 +105,7 @@ export default function YearProgressWidget() {
         ]}
         actions={
           <ActionPanel>
-            <Action title="Open Full Dot Matrix" icon={Icon.AppWindowGrid3x3} onAction={openDetailView} />
+            <Action title="View Year Progress" icon={Icon.AppWindowGrid3x3} onAction={openDetailView} />
             <Action.CopyToClipboard
               title="Copy Day of Year"
               content={`Day ${metrics.dayOfYear} of ${metrics.totalDays} (${daysLeft} left in ${metrics.year})`}
@@ -116,7 +116,7 @@ export default function YearProgressWidget() {
 
       <Widget.List.Item
         id="week"
-        title={metricTitle(`W${metrics.weekNumber} / ${metrics.totalWeeks}`)}
+        title={metricTitle(`${metrics.weekNumber} / ${metrics.totalWeeks}`)}
         subtitle="Week"
         icon={{
           value: { source: Icon.Clock, tintColor: Color.Purple },
@@ -130,7 +130,7 @@ export default function YearProgressWidget() {
         ]}
         actions={
           <ActionPanel>
-            <Action title="Open Full Dot Matrix" icon={Icon.AppWindowGrid3x3} onAction={openDetailView} />
+            <Action title="View Year Progress" icon={Icon.AppWindowGrid3x3} onAction={openDetailView} />
             <Action.CopyToClipboard title="Copy Week Progress" content={`${weekDescription} · ${weekStarts}`} />
           </ActionPanel>
         }
@@ -152,7 +152,7 @@ export default function YearProgressWidget() {
         ]}
         actions={
           <ActionPanel>
-            <Action title="Open Full Dot Matrix" icon={Icon.AppWindowGrid3x3} onAction={openDetailView} />
+            <Action title="View Year Progress" icon={Icon.AppWindowGrid3x3} onAction={openDetailView} />
             <Action.CopyToClipboard
               title="Copy Quarter Progress"
               content={`Q${metrics.quarter} ${metrics.year}: ${quarterPercent} (${quarterDaysLeft} left)`}

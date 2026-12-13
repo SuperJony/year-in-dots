@@ -26,8 +26,8 @@ export default function YearProgressDetailCommand() {
   const { now } = useLocalDate();
   const { dotCount, decimalPlaces, weekStandard } = getParsedPreferences();
   const metrics = getYearProgressMetrics(now, weekStandard);
-  const dailyGridLabel = `${metrics.totalDays}-Day Grid`;
-  const compactGridLabel = "12×12 Dot Matrix";
+  const dailyGridLabel = "Daily Grid";
+  const compactGridLabel = "Compact Grid";
   const viewLabel = gridMode === "365" ? dailyGridLabel : compactGridLabel;
   const weekYear = metrics.weekYear === metrics.year ? "" : ` ${metrics.weekYear}`;
 
@@ -44,7 +44,7 @@ export default function YearProgressDetailCommand() {
     decimalPlaces,
   });
 
-  const markdown = `![${metrics.year} Year Progress Dot Matrix](${svgDataUri})`;
+  const markdown = `![${metrics.year} Year Progress · ${viewLabel}](${svgDataUri})`;
 
   return (
     <Detail
@@ -82,14 +82,14 @@ export default function YearProgressDetailCommand() {
       actions={
         <ActionPanel>
           <Action
-            title={`Switch to ${gridMode === "365" ? compactGridLabel : dailyGridLabel}`}
+            title={`Show ${gridMode === "365" ? compactGridLabel : dailyGridLabel}`}
             icon={Icon.AppWindowGrid3x3}
             shortcut={{ modifiers: ["cmd"], key: "g" }}
             onAction={() => setGridMode((prev) => (prev === "365" ? "144" : "365"))}
           />
           <Action.CopyToClipboard title="Copy Year Summary" content={summaryEn} />
           <Action.CopyToClipboard
-            title="Copy Year Summary (中文)"
+            title="Copy Year Summary in Chinese"
             content={summaryZh}
             shortcut={Keyboard.Shortcut.Common.Copy}
           />
