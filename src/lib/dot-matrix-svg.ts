@@ -141,7 +141,7 @@ export function buildFullDotMatrixSvgDataUri(
   const svg = [
     `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">`,
     `<rect x="1" y="1" width="${width - 2}" height="${height - 2}" rx="28" fill="${bg}" stroke="${border}" stroke-width="1.5"/>`,
-    `<text x="${padX}" y="${headerY}" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif" font-size="24" font-weight="600" fill="${titleColor}">${metrics.year} Year</text>`,
+    `<text x="${padX}" y="${headerY}" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif" font-size="24" font-weight="600" fill="${titleColor}">${metrics.year}</text>`,
     `<text x="${width - padX}" y="${headerY}" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif" font-size="24" font-weight="600" fill="${titleColor}">${percentText}</text>`,
     dots.join(""),
     `</svg>`,

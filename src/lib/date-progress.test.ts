@@ -207,7 +207,7 @@ describe("dot-matrix SVG generators", () => {
       decimalPlaces: 0,
     });
     const decoded = Buffer.from(uri365.replace("data:image/svg+xml;base64,", ""), "base64").toString("utf8");
-    assert.ok(decoded.includes("2026 Year"));
+    assert.ok(decoded.includes(">2026</text>"));
     assert.equal((decoded.match(/<circle /g) ?? []).length, 365);
 
     const uri144 = buildFullDotMatrixSvgDataUri(metrics, {
