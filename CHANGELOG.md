@@ -1,7 +1,8 @@
-# Year Progress Changelog
+# Year in Dots Changelog
 
 ## [Initial Release] - {PR_MERGE_DATE}
 
-- Track the year, day, week, and quarter in a four-tile widget.
-- Switch between a daily dot grid and a compact grid with ⌘G.
-- Choose ISO or US weeks and copy progress summaries in English or Chinese.
+- Find today in a dot calendar with one dot per day, including leap years.
+- Switch to a compact 12 × 12 grid with ⌘G.
+- See the current month, day of year, week number, and day of the quarter in a four-tile widget.
+- Choose ISO or US week numbering and copy calendar summaries in English or Chinese.

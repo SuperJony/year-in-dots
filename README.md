@@ -1,21 +1,23 @@
-# Year Progress
+# Year in Dots
 
-Open **View Year Progress** to see one dot for each day of the year. The orange dot marks today. The sidebar shows the current week, month, and quarter, along with the number of days left in the year.
+Open **View Year in Dots** in Raycast to see one dot for every day of the year. The orange dot marks today. The sidebar shows the date, your day of the year, the days left, your week number, and your day of the quarter.
 
-![Daily grid with today highlighted in orange and calendar details in the sidebar](media/daily.jpg)
+![Daily grid with today in orange and calendar details in the sidebar](media/daily.jpg)
 
-Press **⌘G** to switch between the daily grid and a compact 12 × 12 grid. Use the Actions menu to copy a summary in English or Chinese.
+Press **⌘G** to switch between the daily calendar and a compact 12 × 12 view. Each dot in the compact view represents 1/144 of the year. Press **⌘K** to copy a calendar summary in English or Chinese.
 
-![Compact grid showing the same year in 144 dots](media/compact.jpg)
+![Compact view of the same year in 144 dots](media/compact.jpg)
 
 ## Widget
 
-Add **Year Progress** to your Raycast widgets to see the year, day, week, and quarter together. Select a tile to open the full grid or copy its figures.
+Add **Year in Dots** in Raycast’s **Manage Widgets**. At full width, all four tiles are visible. In a narrower layout, page through them. Select a tile to open the calendar or copy its details.
 
-## How progress is counted
+![Year in Dots showing the current month in orange, day of year, week number, and day of the quarter](media/widget.png)
 
-- Progress includes today. Days remaining start tomorrow.
-- Weeks remaining count the Mondays (ISO) or Sundays (US) still to come through December 31. Near New Year, the ISO week can belong to a different year.
-- The widget and sidebar can show 10 or 12 dots. Each dot represents an equal share of the year.
+The twelve dots on the year tile run from January to December. The orange dot marks the current month. The percentage counts calendar days, including today. Days left start tomorrow.
 
-Choose the week numbering, dot count, and percentage precision in **Open Extension Preferences**. All calculations use your device’s local date and work offline.
+## Week numbering
+
+Choose **ISO** (Monday) or **US** (Sunday) in **Week Numbering**. The widget counts new weeks that start after today through December 31. When the ISO week belongs to a different year, the calendar shows the week-year alongside the week number.
+
+All calculations use your device’s local date and work offline.
