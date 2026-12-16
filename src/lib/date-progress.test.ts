@@ -13,7 +13,7 @@ import {
   msUntilNextLocalMidnight,
   watchLocalDate,
 } from "./date-progress";
-import { buildFullDotMatrixSvgDataUri, buildMonthDotIcon, buildQuarterDotIcon } from "./dot-matrix-svg";
+import { buildCalendarDetail, buildMonthDotIcon, buildQuarterDotIcon } from "./dot-matrix-svg";
 
 describe("date-progress calculations", () => {
   it("detects leap years correctly", () => {
@@ -181,26 +181,74 @@ describe("date-progress calculations", () => {
 
 describe("dot-matrix SVG generators", () => {
   for (const mode of ["365", "144"] as const) {
-    it(`fits the entire ${mode} matrix above Raycast's action bar in common and leap years`, () => {
-      // The screenshot shows a 908px-wide image with 630px before the bottom fade.
+    it(`keeps the ${mode} grid inside the selected padding in common and leap years`, () => {
       for (const year of [2026, 2024]) {
         const metrics = getCalendarMetrics(new Date(year, 11, 31));
-        const uri = buildFullDotMatrixSvgDataUri(metrics, { mode, appearance: "light" });
+        const { uri } = buildCalendarDetail(metrics, { mode, appearance: "light" });
         const svg = Buffer.from(uri.split(",")[1], "base64").toString("utf8");
         const bounds = svg.match(/viewBox="0 0 (\d+) (\d+)"/);
         assert.ok(bounds);
         const [, width, height] = bounds.map(Number);
-        assert.ok((908 * height) / width <= 630, `Card is too tall: ${width}×${height}`);
+        assert.deepEqual([width, height], [716, 344]);
 
-        const dots = [...svg.matchAll(/<circle cx="([\d.]+)" cy="([\d.]+)" r="([\d.]+)"/g)];
+        const dots = Array.from(svg.matchAll(/<circle cx="([\d.]+)" cy="([\d.]+)" r="([\d.]+)"/g), ([, x, y, r]) => ({
+          x: Number(x),
+          y: Number(y),
+          radius: Number(r),
+        }));
         assert.equal(dots.length, mode === "365" ? metrics.totalDays : 144);
-        for (const dot of dots) {
-          const [, x, y, radius] = dot.map(Number);
-          assert.ok(x - radius >= 0 && x + radius <= width && y - radius >= 0 && y + radius <= height);
+        const cols = mode === "365" ? 23 : 12;
+        assert.equal(new Set(dots.map((dot) => dot.x)).size, cols);
+        assert.equal(new Set(dots.map((dot) => dot.y)).size, mode === "365" ? 16 : 12);
+
+        const first = dots[0];
+        const last = dots[dots.length - 1];
+        // Coordinates are rounded to hundredths of a point in the SVG.
+        const tolerance = 0.01;
+        const top = 28 + 16 + 24;
+        const bottom = height - 28;
+        assert.ok(Math.abs(first.y - first.radius - top) < tolerance);
+        assert.ok(Math.abs(last.y + last.radius - bottom) < tolerance);
+        if (mode === "365") {
+          assert.ok(Math.abs(first.x - first.radius - 30) < tolerance);
+        } else {
+          const dx = dots[1].x - first.x;
+          const dy = dots[cols].y - first.y;
+          assert.ok(Math.abs(dx - dy) <= 2 * tolerance);
+        }
+        for (const { x, y, radius } of dots) {
+          assert.ok(x - radius >= 30 - tolerance && x + radius <= 452 - 30 + tolerance);
+          assert.ok(y - radius >= top - tolerance && y + radius <= bottom + tolerance);
         }
       }
     });
   }
+
+  it("keeps a 60 pt date gap and fixed row spacing with equivalent accessible text", () => {
+    for (const mode of ["365", "144"] as const) {
+      for (const standard of ["us", "iso"] as const) {
+        const m = getCalendarMetrics(new Date(2024, 11, 30), standard);
+        const { uri, description } = buildCalendarDetail(m, { mode, appearance: "dark" });
+        const svg = Buffer.from(uri.split(",")[1], "base64").toString();
+        const dateBaseline = Number(svg.match(/y="([0-9]+)" font-size="27"/)?.[1]);
+        const rows = Array.from(svg.matchAll(/translate\(486 (\d+)\)/g), (m) => Number(m[1]));
+        assert.deepEqual(
+          rows,
+          [0, 1, 2, 3].map((i) => dateBaseline + 60 + 9 + 56 * i),
+        );
+        assert.ok(description.includes("Monday, December 30, 2024"));
+        for (const text of [
+          "Day of Year · Leap Year",
+          standard === "iso" ? "Week (ISO 2025)" : "Week (US)",
+          "Dec · Day 30 of 31",
+          "Q4 · Day 91 of 92",
+        ]) {
+          assert.ok(description.includes(text));
+          assert.ok(svg.includes(text));
+        }
+      }
+    }
+  });
 
   it("highlights the current day, month and quarter in both appearances", () => {
     const metrics = getCalendarMetrics(new Date(2024, 1, 29));
@@ -209,7 +257,7 @@ describe("dot-matrix SVG generators", () => {
       for (const [uri, count, current] of [
         [buildMonthDotIcon(2)[appearance], 12, 2],
         [buildQuarterDotIcon(1)[appearance], 4, 1],
-        [buildFullDotMatrixSvgDataUri(metrics, { mode: "365", appearance }), 366, 60],
+        [buildCalendarDetail(metrics, { mode: "365", appearance }).uri, 366, 60],
       ] as const) {
         const svg = Buffer.from(uri.split(",")[1], "base64").toString();
         const fills = [...svg.matchAll(/<circle [^>]*fill="([^"]+)"/g)].map((match) => match[1]);
@@ -230,7 +278,7 @@ describe("dot-matrix SVG generators", () => {
     assert.ok(quarterIcon.dark.startsWith("data:image/svg+xml;base64,"));
 
     const metrics = getCalendarMetrics(new Date(2026, 11, 11, 9, 0, 0), "iso");
-    const uri365 = buildFullDotMatrixSvgDataUri(metrics, {
+    const { uri: uri365 } = buildCalendarDetail(metrics, {
       mode: "365",
       appearance: "dark",
     });
@@ -238,7 +286,7 @@ describe("dot-matrix SVG generators", () => {
     assert.ok(decoded.includes(">2026</text>"));
     assert.equal((decoded.match(/<circle /g) ?? []).length, 365);
 
-    const uri144 = buildFullDotMatrixSvgDataUri(metrics, {
+    const { uri: uri144 } = buildCalendarDetail(metrics, {
       mode: "144",
       appearance: "light",
     });

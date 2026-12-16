@@ -6,6 +6,9 @@ export interface CalendarMetrics {
   dayOfMonth: number;
   monthTotalDays: number;
   dateLabel: string;
+  weekday: string;
+  monthName: string;
+  weekStandard: WeekStandard;
   isLeapYear: boolean;
   totalDays: number;
   dayOfYear: number;
@@ -22,7 +25,8 @@ export interface CalendarMetrics {
 
 const MS_PER_DAY = 86_400_000;
 
-const calendarDate = new Intl.DateTimeFormat("en-US", { weekday: "long", month: "long", day: "numeric" });
+const weekdayFormat = new Intl.DateTimeFormat("en-US", { weekday: "long" });
+const monthFormat = new Intl.DateTimeFormat("en-US", { month: "long" });
 
 export function isLeapYear(year: number): boolean {
   return (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
@@ -79,6 +83,8 @@ export function getCalendarMetrics(date: Date = new Date(), weekStandard: WeekSt
   const year = date.getFullYear();
   const monthIndex = date.getMonth();
   const dayOfMonth = date.getDate();
+  const weekday = weekdayFormat.format(date);
+  const monthName = monthFormat.format(date);
 
   const leap = isLeapYear(year);
   const totalDays = leap ? 366 : 365;
@@ -109,7 +115,10 @@ export function getCalendarMetrics(date: Date = new Date(), weekStandard: WeekSt
     month: monthIndex + 1,
     dayOfMonth,
     monthTotalDays: new Date(utcDayTimestamp(year, monthIndex + 1, 0)).getUTCDate(),
-    dateLabel: calendarDate.format(date),
+    weekday,
+    monthName,
+    weekStandard,
+    dateLabel: `${weekday}, ${monthName} ${dayOfMonth}`,
     isLeapYear: leap,
     totalDays,
     dayOfYear,
