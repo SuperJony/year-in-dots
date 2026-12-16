@@ -15,7 +15,7 @@
   "commands": [
     {
       "name": "year-in-dots-detail",
-      "title": "View Year in Dots",
+      "title": "View Calendar",
       "description": "Find today in a daily dot calendar or switch to a compact view of the year.",
       "mode": "view"
     }

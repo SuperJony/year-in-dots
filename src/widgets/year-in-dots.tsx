@@ -54,7 +54,7 @@ export default function YearInDotsWidget() {
       layout={Widget.List.Layout.Tiles}
       actions={
         <ActionPanel>
-          <Action title="View Year in Dots" icon={Icon.AppWindowGrid3x3} onAction={openDetailView} />
+          <Action title="View Calendar" icon={Icon.AppWindowGrid3x3} onAction={openDetailView} />
           <Action.CopyToClipboard title="Copy Year Summary" content={summaryEn} />
           <Action.CopyToClipboard title="Copy Year Summary in Chinese" content={summaryZh} />
           <Action title="Refresh" icon={Icon.ArrowClockwise} onAction={refresh} />
@@ -80,7 +80,7 @@ export default function YearInDotsWidget() {
         ]}
         actions={
           <ActionPanel>
-            <Action title="View Year in Dots" icon={Icon.AppWindowGrid3x3} onAction={openDetailView} />
+            <Action title="View Calendar" icon={Icon.AppWindowGrid3x3} onAction={openDetailView} />
             <Action.CopyToClipboard title="Copy Year Summary" content={summaryEn} />
             <Action.CopyToClipboard title="Copy Year Summary in Chinese" content={summaryZh} />
             <Action title="Open Extension Preferences" icon={Icon.Gear} onAction={openExtensionPreferences} />
@@ -104,7 +104,7 @@ export default function YearInDotsWidget() {
         ]}
         actions={
           <ActionPanel>
-            <Action title="View Year in Dots" icon={Icon.AppWindowGrid3x3} onAction={openDetailView} />
+            <Action title="View Calendar" icon={Icon.AppWindowGrid3x3} onAction={openDetailView} />
             <Action.CopyToClipboard
               title="Copy Day of Year"
               content={`Day ${metrics.dayOfYear} of ${metrics.totalDays} (${daysLeft} left in ${metrics.year})`}
@@ -129,7 +129,7 @@ export default function YearInDotsWidget() {
         ]}
         actions={
           <ActionPanel>
-            <Action title="View Year in Dots" icon={Icon.AppWindowGrid3x3} onAction={openDetailView} />
+            <Action title="View Calendar" icon={Icon.AppWindowGrid3x3} onAction={openDetailView} />
             <Action.CopyToClipboard title="Copy Week Number" content={`${weekDescription} · ${weekStarts}`} />
           </ActionPanel>
         }
@@ -145,7 +145,7 @@ export default function YearInDotsWidget() {
         }}
         actions={
           <ActionPanel>
-            <Action title="View Year in Dots" icon={Icon.AppWindowGrid3x3} onAction={openDetailView} />
+            <Action title="View Calendar" icon={Icon.AppWindowGrid3x3} onAction={openDetailView} />
             <Action.CopyToClipboard title="Copy Quarter Details" content={quarterDetails} />
           </ActionPanel>
         }
