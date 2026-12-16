@@ -1,6 +1,6 @@
 # Year in Dots
 
-Search for **Year in Dots** in Raycast and open **View Calendar** to see one dot for every day of the year. The orange dot marks today. The sidebar shows the date, your day of the year, the days left, your week number, and your day of the quarter.
+Search for **Year in Dots** in Raycast and open **View Calendar** to see one dot for every day of the year. The orange dot marks today. The sidebar shows the day of the year and days left, the week number, and how far you are into the month and quarter.
 
 ![Daily grid with today in orange and calendar details in the sidebar](media/daily.jpg)
 

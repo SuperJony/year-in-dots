@@ -12,7 +12,6 @@ import { useState } from "react";
 import { useLocalDate } from "./hooks/use-local-date";
 import {
   formatChineseYearSummary,
-  formatDays,
   formatWeekRemainder,
   formatYearSummary,
   getCalendarMetrics,
@@ -23,6 +22,7 @@ import { getWeekStandard } from "./lib/preferences";
 // Raycast top-aligns metadata. Three label line heights center these five
 // fields alongside the fixed-height calendar in both grid modes.
 const sidebarInset = "\u2028".repeat(3);
+const monthName = new Intl.DateTimeFormat("en-US", { month: "short" });
 
 export default function YearInDotsDetailCommand() {
   const [gridMode, setGridMode] = useState<DetailGridMode>("365");
@@ -52,19 +52,18 @@ export default function YearInDotsDetailCommand() {
           <Detail.Metadata.Label title={`${sidebarInset}Year in Dots · ${viewLabel}`} text={metrics.dateLabel} />
           <Detail.Metadata.Label
             title={metrics.isLeapYear ? "Day of Year · Leap Year" : "Day of Year"}
-            text={`${metrics.dayOfYear} of ${metrics.totalDays}`}
-            icon={{ source: Icon.Calendar, tintColor: Color.Blue }}
+            text={`${metrics.dayOfYear} of ${metrics.totalDays} · ${metrics.daysRemaining}d left`}
+            icon={{ source: Icon.Sun, tintColor: Color.Orange }}
           />
-          <Detail.Metadata.Label
-            title="Days Remaining"
-            text={formatDays(metrics.daysRemaining)}
-            icon={{ source: Icon.Hourglass, tintColor: Color.Orange }}
-          />
-          <Detail.Metadata.Separator />
           <Detail.Metadata.Label
             title={`Week (${weekStandard.toUpperCase()}${weekYear})`}
             text={`${metrics.weekNumber} of ${metrics.totalWeeks} · ${formatWeekRemainder(metrics)}`}
             icon={{ source: Icon.Clock, tintColor: Color.Purple }}
+          />
+          <Detail.Metadata.Label
+            title="Month"
+            text={`${monthName.format(now)} · Day ${metrics.dayOfMonth} of ${metrics.monthTotalDays}`}
+            icon={{ source: Icon.Calendar, tintColor: Color.Blue }}
           />
           <Detail.Metadata.Label
             title="Quarter"

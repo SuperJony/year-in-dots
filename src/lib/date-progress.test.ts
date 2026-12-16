@@ -41,6 +41,19 @@ describe("date-progress calculations", () => {
     assert.equal(metrics.quarterTotalDays, 92);
   });
 
+  it("shows the local day and length of the month, including leap days and year boundaries", () => {
+    for (const [date, day, total] of [
+      ["2024-02-29", 29, 29],
+      ["2025-02-01", 1, 28],
+      ["2026-04-30", 30, 30],
+      ["2026-12-17", 17, 31],
+      ["2027-01-01", 1, 31],
+    ] as const) {
+      const metrics = getCalendarMetrics(new Date(`${date}T00:00:00`));
+      assert.deepEqual([metrics.dayOfMonth, metrics.monthTotalDays], [day, total], date);
+    }
+  });
+
   it("counts future week starts in the calendar year independently of the ISO week-year", () => {
     for (const [date, weekYear, week, total, left] of [
       ["2024-12-29", 2024, 52, 52, 1],

@@ -3,6 +3,8 @@ export type WeekStandard = "iso" | "us";
 export interface CalendarMetrics {
   year: number;
   month: number;
+  dayOfMonth: number;
+  monthTotalDays: number;
   dateLabel: string;
   isLeapYear: boolean;
   totalDays: number;
@@ -105,6 +107,8 @@ export function getCalendarMetrics(date: Date = new Date(), weekStandard: WeekSt
   return {
     year,
     month: monthIndex + 1,
+    dayOfMonth,
+    monthTotalDays: new Date(utcDayTimestamp(year, monthIndex + 1, 0)).getUTCDate(),
     dateLabel: calendarDate.format(date),
     isLeapYear: leap,
     totalDays,
