@@ -16,7 +16,7 @@
     {
       "name": "year-in-dots-detail",
       "title": "View Calendar",
-      "description": "Find today in a daily dot calendar or switch to a compact view of the year.",
+      "description": "Find today in a dot calendar and see how many days remain in the year.",
       "mode": "view"
     }
   ],

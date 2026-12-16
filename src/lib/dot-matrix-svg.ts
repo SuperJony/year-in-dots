@@ -5,8 +5,6 @@ export interface ThemedSvgSource {
   dark: string;
 }
 
-export type DetailGridMode = "365" | "144";
-
 function toSvgDataUri(svg: string): string {
   const base64 = Buffer.from(svg, "utf8").toString("base64");
   return `data:image/svg+xml;base64,${base64}`;
@@ -47,36 +45,29 @@ const headingGap = 24;
 const dateGap = 56;
 const rowStep = 56;
 
-function calendarDots(metrics: CalendarMetrics, mode: DetailGridMode, dark: boolean) {
-  const daily = mode === "365";
-  const cols = daily ? 23 : 12;
-  const count = daily ? metrics.totalDays : 144;
-  const rows = Math.ceil(count / cols);
-  const filled = daily
-    ? metrics.dayOfYear
-    : metrics.yearFraction >= 1
-      ? count
-      : Math.min(count - 1, Math.max(1, Math.round(metrics.yearFraction * count)));
+function calendarDots(metrics: CalendarMetrics, dark: boolean) {
+  const cols = 23;
+  const rows = Math.ceil(metrics.totalDays / cols);
   const top = paddingY + headingHeight + headingGap;
   const width = cardWidth - 2 * paddingX;
   const height = cardHeight - paddingY - top;
 
-  // The outer dots touch the padding. The compact matrix stays square.
+  // The outer dots touch the padding.
   const diameterRatio = 0.6;
   const pitch = Math.min(width / (cols - 1 + diameterRatio), height / (rows - 1 + diameterRatio));
   const diameter = pitch * diameterRatio;
-  const dx = daily ? (width - diameter) / (cols - 1) : pitch;
-  const dy = daily ? (height - diameter) / (rows - 1) : pitch;
-  const x0 = (cardWidth - (cols - 1) * dx) / 2;
-  const y0 = top + (height - (rows - 1) * dy) / 2;
+  const dx = (width - diameter) / (cols - 1);
+  const dy = (height - diameter) / (rows - 1);
+  const x0 = paddingX + diameter / 2;
+  const y0 = top + diameter / 2;
   const past = dark ? "#F5F5F7" : "#18181B";
   const today = dark ? "#FF8A3D" : "#E85D04";
   const future = dark ? "#414144" : "#D1D1D5";
 
-  return Array.from({ length: count }, (_, i) => {
+  return Array.from({ length: metrics.totalDays }, (_, i) => {
     const x = x0 + (i % cols) * dx;
     const y = y0 + Math.floor(i / cols) * dy;
-    const fill = daily && i === filled - 1 ? today : i < filled ? past : future;
+    const fill = i + 1 < metrics.dayOfYear ? past : i + 1 === metrics.dayOfYear ? today : future;
     return `<circle cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r="${(diameter / 2).toFixed(2)}" fill="${fill}"/>`;
   }).join("");
 }
@@ -89,16 +80,12 @@ const icons = [
   `<path opacity=".3" d="${ring}"/><path d="M0 -6.2A6.2 6.2 0 0 1 4.4 4.4"/>`,
 ];
 
-export function buildCalendarDetail(
-  metrics: CalendarMetrics,
-  { mode, appearance }: { mode: DetailGridMode; appearance: "light" | "dark" },
-) {
+export function buildCalendarDetail(metrics: CalendarMetrics, appearance: "light" | "dark") {
   const dark = appearance === "dark";
   const fg = dark ? "#F5F5F7" : "#18181B";
   const muted = dark ? "#AFAFB3" : "#606066";
   const edge = dark ? "#303033" : "#DEDEE2";
   const colors = dark ? ["#FF9F32", "#AE91FF", "#57C0FF", "#62CD9C"] : ["#C56400", "#7754C7", "#0079B0", "#168464"];
-  const title = `Year in Dots · ${mode === "365" ? "Daily" : "Compact"} Grid`;
   const percent = formatPercent(metrics.yearFraction);
   const weekYear = metrics.weekYear === metrics.year ? "" : ` ${metrics.weekYear}`;
   const rows = [
@@ -131,14 +118,14 @@ export function buildCalendarDetail(
       <text x="${paddingX}" y="${paddingY + 15}">${metrics.year}</text>
       <text x="${cardWidth - paddingX}" y="${paddingY + 15}" text-anchor="end">${percent}</text>
     </g>
-    ${calendarDots(metrics, mode, dark)}
+    ${calendarDots(metrics, dark)}
     <path d="M469 1V${cardHeight}" stroke="${edge}"/>
     <text x="486" y="16" font-size="16" font-weight="500">${metrics.weekday}</text>
     <text x="485" y="${dateY}" font-size="27" font-weight="620">${metrics.monthName} ${metrics.dayOfMonth}</text>
     ${sidebar}
   </svg>`;
   const description = [
-    title,
+    "Year in Dots · Daily Grid",
     `${metrics.dateLabel}, ${metrics.year}`,
     percent,
     ...rows.map(([label, value]) => `${label}: ${value}`),

@@ -4,9 +4,7 @@ Search for **Year in Dots** in Raycast and open **View Calendar** to see one dot
 
 ![Daily grid with today in orange and calendar details in the sidebar](media/daily.jpg)
 
-Press **⌘G** to switch between the daily calendar and a compact 12 × 12 view. Each dot in the compact view represents 1/144 of the year. Press **⌘K** and choose **Copy Year Summary** to copy the calendar summary.
-
-![Compact view of the same year in 144 dots](media/compact.jpg)
+Press **Return** to copy the year summary.
 
 ## Widget
 
