@@ -38,12 +38,12 @@ export function buildQuarterDotIcon(quarter: CalendarMetrics["quarter"]): Themed
 }
 
 const cardWidth = 452;
-const cardHeight = 344;
+const cardHeight = 332;
 const paddingX = 30;
 const paddingY = 28;
 const headingHeight = 16;
 const headingGap = 24;
-const dateGap = 60;
+const dateGap = 64;
 const rowStep = 56;
 
 function calendarDots(metrics: CalendarMetrics, mode: DetailGridMode, dark: boolean) {
@@ -112,7 +112,7 @@ export function buildCalendarDetail(
     ["Month", `${metrics.monthName.slice(0, 3)} · Day ${metrics.dayOfMonth} of ${metrics.monthTotalDays}`],
     ["Quarter", `Q${metrics.quarter} · Day ${metrics.quarterDay} of ${metrics.quarterTotalDays}`],
   ];
-  const dateY = 75;
+  const dateY = 48;
   const sidebar = rows
     .map(([label, value], i) => {
       const y = dateY + dateGap + 9 + i * rowStep;
@@ -124,16 +124,15 @@ export function buildCalendarDetail(
     })
     .join("");
 
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="716" height="344" viewBox="0 0 716 344" font-family="-apple-system, BlinkMacSystemFont, sans-serif" fill="${fg}">
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="716" height="${cardHeight}" viewBox="0 0 716 ${cardHeight}" font-family="-apple-system, BlinkMacSystemFont, sans-serif" fill="${fg}">
     <rect x=".65" y=".65" width="${cardWidth - 1.3}" height="${cardHeight - 1.3}" rx="23" fill="${dark ? "#1C1C1E" : "#FFFFFF"}" stroke="${edge}" stroke-width="1.25"/>
     <g font-size="20" font-weight="650">
       <text x="${paddingX}" y="${paddingY + 15}">${metrics.year}</text>
       <text x="${cardWidth - paddingX}" y="${paddingY + 15}" text-anchor="end">${percent}</text>
     </g>
     ${calendarDots(metrics, mode, dark)}
-    <path d="M469 1V344" stroke="${edge}"/>
-    <text x="486" y="16" font-size="11.6" font-weight="550" fill="${muted}">${title}</text>
-    <text x="486" y="43" font-size="16" font-weight="500">${metrics.weekday}</text>
+    <path d="M469 1V${cardHeight}" stroke="${edge}"/>
+    <text x="486" y="16" font-size="16" font-weight="500">${metrics.weekday}</text>
     <text x="485" y="${dateY}" font-size="27" font-weight="620">${metrics.monthName} ${metrics.dayOfMonth}</text>
     ${sidebar}
   </svg>`;

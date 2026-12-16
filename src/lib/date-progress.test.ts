@@ -189,7 +189,7 @@ describe("dot-matrix SVG generators", () => {
         const bounds = svg.match(/viewBox="0 0 (\d+) (\d+)"/);
         assert.ok(bounds);
         const [, width, height] = bounds.map(Number);
-        assert.deepEqual([width, height], [716, 344]);
+        assert.deepEqual([width, height], [716, 332]);
 
         const dots = Array.from(svg.matchAll(/<circle cx="([\d.]+)" cy="([\d.]+)" r="([\d.]+)"/g), ([, x, y, r]) => ({
           x: Number(x),
@@ -224,17 +224,21 @@ describe("dot-matrix SVG generators", () => {
     });
   }
 
-  it("keeps a 60 pt date gap and fixed row spacing with equivalent accessible text", () => {
+  it("starts with the weekday, keeps the grid name accessible and leaves 64 pt below the date", () => {
     for (const mode of ["365", "144"] as const) {
       for (const standard of ["us", "iso"] as const) {
         const m = getCalendarMetrics(new Date(2024, 11, 30), standard);
         const { uri, description } = buildCalendarDetail(m, { mode, appearance: "dark" });
         const svg = Buffer.from(uri.split(",")[1], "base64").toString();
         const dateBaseline = Number(svg.match(/y="([0-9]+)" font-size="27"/)?.[1]);
+        assert.equal(dateBaseline, 48);
+        assert.match(svg, /y="16" font-size="16"[^>]*>Monday<\/text>/);
+        assert.doesNotMatch(svg, /Year in Dots|Daily Grid|Compact Grid/);
+        assert.ok(description.includes(mode === "365" ? "Daily Grid" : "Compact Grid"));
         const rows = Array.from(svg.matchAll(/translate\(486 (\d+)\)/g), (m) => Number(m[1]));
         assert.deepEqual(
           rows,
-          [0, 1, 2, 3].map((i) => dateBaseline + 60 + 9 + 56 * i),
+          [0, 1, 2, 3].map((i) => dateBaseline + 64 + 9 + 56 * i),
         );
         assert.ok(description.includes("Monday, December 30, 2024"));
         for (const text of [
