@@ -14,6 +14,7 @@ import {
   formatDays,
   formatWeekRemainder,
   formatPercent,
+  formatWeekLabel,
   formatWeekNumber,
   formatWeekStarts,
   formatYearSummary,
@@ -112,7 +113,7 @@ export default function YearInDotsWidget() {
       <Widget.List.Item
         id="week"
         title={metricTitle(`${metrics.weekNumber} / ${metrics.totalWeeks}`)}
-        subtitle={metrics.weekYear === metrics.year ? "Week" : `Week · ${metrics.weekYear}`}
+        subtitle={formatWeekLabel(metrics)}
         icon={{
           value: { source: Icon.Clock, tintColor: Color.Purple },
           tooltip: weekDescription,

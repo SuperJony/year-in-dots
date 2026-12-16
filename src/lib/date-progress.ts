@@ -8,7 +8,6 @@ export interface CalendarMetrics {
   dateLabel: string;
   weekday: string;
   monthName: string;
-  weekStandard: WeekStandard;
   isLeapYear: boolean;
   totalDays: number;
   dayOfYear: number;
@@ -117,7 +116,6 @@ export function getCalendarMetrics(date: Date = new Date(), weekStandard: WeekSt
     monthTotalDays: new Date(utcDayTimestamp(year, monthIndex + 1, 0)).getUTCDate(),
     weekday,
     monthName,
-    weekStandard,
     dateLabel: `${weekday}, ${monthName} ${dayOfMonth}`,
     isLeapYear: leap,
     totalDays,
@@ -162,6 +160,10 @@ export function formatWeekRemainder(metrics: CalendarMetrics): string {
     return `${metrics.weeksRemaining} ${metrics.weeksRemaining === 1 ? "Monday" : "Mondays"} left`;
   }
   return `${metrics.weeksRemaining}w left`;
+}
+
+export function formatWeekLabel({ year, weekYear }: CalendarMetrics): string {
+  return year === weekYear ? "Week" : `Week · ${weekYear}`;
 }
 
 export function formatWeekNumber({ year, weekYear, weekNumber }: CalendarMetrics): string {

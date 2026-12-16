@@ -250,13 +250,27 @@ describe("dot-matrix SVG generators", () => {
       assert.ok(description.includes("Monday, December 30, 2024"));
       for (const text of [
         "Day of Year · Leap Year",
-        standard === "iso" ? "Week (ISO 2025)" : "Week (US)",
+        standard === "iso" ? "Week · 2025" : "Week",
         "Dec · Day 30 of 31",
         "Q4 · Day 91 of 92",
       ]) {
         assert.ok(description.includes(text));
         assert.ok(svg.includes(text));
       }
+    }
+  });
+
+  it("shows a plain Week label for either standard and adds the year only across a week-year boundary", () => {
+    for (const [date, standard, label] of [
+      [new Date(2026, 11, 17), "iso", "Week"],
+      [new Date(2026, 11, 17), "us", "Week"],
+      [new Date(2024, 11, 30), "iso", "Week · 2025"],
+      [new Date(2021, 0, 1), "iso", "Week · 2020"],
+    ] as const) {
+      const { uri, description } = buildCalendarDetail(getCalendarMetrics(date, standard), "dark");
+      const svg = Buffer.from(uri.split(",")[1], "base64").toString();
+      assert.ok(svg.includes(`>${label}</text>`));
+      assert.ok(description.includes(`${label}: `));
     }
   });
 

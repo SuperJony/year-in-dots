@@ -1,4 +1,4 @@
-import { formatPercent, formatWeekRemainder, type CalendarMetrics } from "./date-progress";
+import { formatPercent, formatWeekLabel, formatWeekRemainder, type CalendarMetrics } from "./date-progress";
 import { raycastIconPaths } from "./raycast-icons";
 
 export interface ThemedSvgSource {
@@ -80,7 +80,6 @@ export function buildCalendarDetail(metrics: CalendarMetrics, appearance: "light
   const edge = dark ? "#303033" : "#DEDEE2";
   const colors = dark ? ["#FF9F32", "#AE91FF", "#57C0FF", "#62CD9C"] : ["#C56400", "#7754C7", "#0079B0", "#168464"];
   const percent = formatPercent(metrics.yearFraction);
-  const weekYear = metrics.weekYear === metrics.year ? "" : ` ${metrics.weekYear}`;
   const rows = [
     [
       metrics.isLeapYear ? "Day of Year · Leap Year" : "Day of Year",
@@ -88,7 +87,7 @@ export function buildCalendarDetail(metrics: CalendarMetrics, appearance: "light
       raycastIconPaths.Sun,
     ],
     [
-      `Week (${metrics.weekStandard.toUpperCase()}${weekYear})`,
+      formatWeekLabel(metrics),
       `${metrics.weekNumber} of ${metrics.totalWeeks} · ${formatWeekRemainder(metrics)}`,
       raycastIconPaths.Clock,
     ],
