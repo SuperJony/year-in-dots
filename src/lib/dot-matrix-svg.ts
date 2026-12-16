@@ -12,23 +12,29 @@ function toSvgDataUri(svg: string): string {
   return `data:image/svg+xml;base64,${base64}`;
 }
 
-function quarterIcon(current: CalendarMetrics["quarter"], dark: boolean): string {
+// Read the months in three rows of four, or the quarters in two rows of two.
+function calendarIcon(current: number, columns: number, rows: number, dark: boolean): string {
   const past = dark ? "#F5F5F7" : "#111113";
   const active = dark ? "#FF8A3D" : "#E85D04";
   const future = dark ? "#48484A" : "#C7C7CC";
-  const dots = Array.from({ length: 4 }, (_, i) => {
-    const x = (i % 2) * 32 + 16;
-    const y = Math.floor(i / 2) * 32 + 16;
+  const step = 64 / columns;
+  const dots = Array.from({ length: columns * rows }, (_, i) => {
+    const x = ((i % columns) + 0.5) * step;
+    const y = 32 + (Math.floor(i / columns) - (rows - 1) / 2) * step;
     const fill = i + 1 < current ? past : i + 1 === current ? active : future;
-    return `<circle cx="${x}" cy="${y}" r="9" fill="${fill}"/>`;
+    return `<circle cx="${x}" cy="${y}" r="${columns === 4 ? 5.5 : 9}" fill="${fill}"/>`;
   });
   return toSvgDataUri(
     `<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">${dots.join("")}</svg>`,
   );
 }
 
+export function buildMonthDotIcon(month: number): ThemedSvgSource {
+  return { light: calendarIcon(month, 4, 3, false), dark: calendarIcon(month, 4, 3, true) };
+}
+
 export function buildQuarterDotIcon(quarter: CalendarMetrics["quarter"]): ThemedSvgSource {
-  return { light: quarterIcon(quarter, false), dark: quarterIcon(quarter, true) };
+  return { light: calendarIcon(quarter, 2, 2, false), dark: calendarIcon(quarter, 2, 2, true) };
 }
 
 export function buildFullDotMatrixSvgDataUri(

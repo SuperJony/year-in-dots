@@ -13,7 +13,7 @@ import {
   msUntilNextLocalMidnight,
   watchLocalDate,
 } from "./date-progress";
-import { buildFullDotMatrixSvgDataUri, buildQuarterDotIcon } from "./dot-matrix-svg";
+import { buildFullDotMatrixSvgDataUri, buildMonthDotIcon, buildQuarterDotIcon } from "./dot-matrix-svg";
 
 describe("date-progress calculations", () => {
   it("detects leap years correctly", () => {
@@ -87,13 +87,13 @@ describe("date-progress calculations", () => {
     assert.equal(formatPercent(dec30.yearFraction), "99%");
   });
 
-  it("splits twelve plain month dots into separately tintable runs", () => {
+  it("marks the current month in orange for all twelve calendar months", () => {
     for (let month = 1; month <= 12; month++) {
-      const { past, current, future } = buildMonthDots(month);
-      assert.equal(past, "●".repeat(month - 1));
-      assert.equal(current, "●");
-      assert.equal(future, "○".repeat(12 - month));
-      assert.equal((past + current + future).length, 12);
+      const dots = [...buildMonthDots(month)];
+      assert.equal(dots.length, 12);
+      assert.equal(dots[month - 1], "🟠");
+      assert.equal(dots.slice(0, month - 1).join(""), "●".repeat(month - 1));
+      assert.equal(dots.slice(month).join(""), "○".repeat(12 - month));
     }
   });
 
@@ -190,11 +190,12 @@ describe("dot-matrix SVG generators", () => {
     });
   }
 
-  it("highlights the current day and quarter in both appearances", () => {
+  it("highlights the current day, month and quarter in both appearances", () => {
     const metrics = getCalendarMetrics(new Date(2024, 1, 29));
     for (const appearance of ["light", "dark"] as const) {
       const accent = appearance === "dark" ? "#FF8A3D" : "#E85D04";
       for (const [uri, count, current] of [
+        [buildMonthDotIcon(2)[appearance], 12, 2],
         [buildQuarterDotIcon(1)[appearance], 4, 1],
         [buildFullDotMatrixSvgDataUri(metrics, { mode: "365", appearance }), 366, 60],
       ] as const) {
@@ -208,6 +209,10 @@ describe("dot-matrix SVG generators", () => {
   });
 
   it("generates valid base64 SVG data URIs for mini icons and full detail cards", () => {
+    const mini = buildMonthDotIcon(6);
+    assert.ok(mini.light.startsWith("data:image/svg+xml;base64,"));
+    assert.ok(mini.dark.startsWith("data:image/svg+xml;base64,"));
+
     const quarterIcon = buildQuarterDotIcon(4);
     assert.ok(quarterIcon.light.startsWith("data:image/svg+xml;base64,"));
     assert.ok(quarterIcon.dark.startsWith("data:image/svg+xml;base64,"));

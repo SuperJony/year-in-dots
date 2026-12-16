@@ -5,7 +5,6 @@ import {
   Icon,
   LaunchType,
   Widget,
-  environment,
   launchCommand,
   openExtensionPreferences,
 } from "@raycast/api";
@@ -21,7 +20,7 @@ import {
   formatYearSummary,
   getCalendarMetrics,
 } from "../lib/date-progress";
-import { buildQuarterDotIcon } from "../lib/dot-matrix-svg";
+import { buildMonthDotIcon, buildQuarterDotIcon } from "../lib/dot-matrix-svg";
 import { getWeekStandard } from "../lib/preferences";
 
 async function openDetailView() {
@@ -46,20 +45,7 @@ export default function YearInDotsWidget() {
   const daysLeft = formatDays(metrics.daysRemaining);
   const quarterDetails = `Q${metrics.quarter} ${metrics.year} · Day ${metrics.quarterDay} of ${metrics.quarterTotalDays}`;
 
-  // Only accessories support per-run colors. Group adjacent months so Raycast
-  // inserts separators only at the boundaries of the current month.
-  const months = buildMonthDots(metrics.month);
-  const monthDots: Widget.Accessory[] = [
-    { text: { value: months.past, color: Color.PrimaryText }, tooltip: summaryEn },
-    {
-      text: { value: months.current, color: environment.appearance === "dark" ? "#FF8A3D" : "#E85D04" },
-      tooltip: `${metrics.dateLabel}, ${metrics.year}`,
-    },
-    {
-      text: { value: months.future, color: Color.SecondaryText },
-      tooltip: `Day ${metrics.dayOfYear} of ${metrics.totalDays} · ${metrics.daysRemaining}d left · ${formatWeekNumber(metrics)} · Q${metrics.quarter}`,
-    },
-  ].filter(({ text }) => text.value.length > 0);
+  const yearMiniIcon = buildMonthDotIcon(metrics.month);
   const quarterMiniIcon = buildQuarterDotIcon(metrics.quarter);
 
   return (
@@ -80,8 +66,18 @@ export default function YearInDotsWidget() {
 
       <Widget.List.Item
         id="year"
-        title={metricTitle(`${metrics.year} · ${yearPercent}`)}
-        accessories={monthDots}
+        title={metricTitle(buildMonthDots(metrics.month))}
+        subtitle={String(metrics.year)}
+        icon={{
+          value: { source: yearMiniIcon },
+          tooltip: summaryEn,
+        }}
+        accessories={[
+          {
+            text: { value: yearPercent, color: Color.PrimaryText },
+            tooltip: `Day ${metrics.dayOfYear} of ${metrics.totalDays} · ${metrics.daysRemaining}d left · ${formatWeekNumber(metrics)} · Q${metrics.quarter}`,
+          },
+        ]}
         actions={
           <ActionPanel>
             <Action title="View Calendar" icon={Icon.AppWindowGrid3x3} onAction={openDetailView} />
