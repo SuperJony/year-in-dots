@@ -44,7 +44,7 @@ const paddingX = 30;
 const paddingY = 28;
 const headingHeight = 16;
 const headingGap = 24;
-const dateGap = 48;
+const dateGap = 56;
 const rowStep = 56;
 
 function calendarDots(metrics: CalendarMetrics, mode: DetailGridMode, dark: boolean) {

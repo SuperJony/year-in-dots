@@ -252,8 +252,9 @@ describe("dot-matrix SVG generators", () => {
         const rows = Array.from(svg.matchAll(/translate\(486 (\d+)\)/g), (m) => Number(m[1]));
         assert.deepEqual(
           rows,
-          [0, 1, 2, 3].map((i) => dateBaseline + 48 + 9 + 56 * i),
+          [0, 1, 2, 3].map((i) => dateBaseline + 56 + 9 + 56 * i),
         );
+        assert.ok(rows[3] + 23.5 + 8 <= 316, "Leave space below the quarter value");
         assert.ok(description.includes("Monday, December 30, 2024"));
         for (const text of [
           "Day of Year · Leap Year",
