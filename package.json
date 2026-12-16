@@ -1,8 +1,8 @@
 {
   "$schema": "https://www.raycast.com/schemas/extension.json",
-  "name": "year-progress",
-  "title": "Year Progress",
-  "description": "Track your year with a dot grid and see how many days and weeks remain.",
+  "name": "year-in-dots",
+  "title": "Year in Dots",
+  "description": "See your year as a grid of dots, one for each day. Find today, see how many days remain, and keep your year in view with a widget.",
   "icon": "extension-icon.png",
   "author": "jony",
   "platforms": [
@@ -14,57 +14,21 @@
   "license": "MIT",
   "commands": [
     {
-      "name": "year-progress-detail",
-      "title": "View Year Progress",
-      "description": "See your year at a glance with daily progress, week, month, and quarter details.",
+      "name": "year-in-dots-detail",
+      "title": "View Year in Dots",
+      "description": "Find today in a daily dot calendar or switch to a compact view of the year.",
       "mode": "view"
     }
   ],
   "widgets": [
     {
-      "name": "year-progress",
-      "title": "Year Progress",
-      "description": "Track your year with a dot grid and see how many days and weeks remain.",
+      "name": "year-in-dots",
+      "title": "Year in Dots",
+      "description": "See the twelve months in dots and find your day, week, and quarter at a glance.",
       "interval": "1h"
     }
   ],
   "preferences": [
-    {
-      "name": "dotCount",
-      "type": "dropdown",
-      "required": false,
-      "title": "Progress Dots",
-      "description": "Choose how many dots appear in the widget and overview sidebar.",
-      "default": "10",
-      "data": [
-        {
-          "title": "10 Dots",
-          "value": "10"
-        },
-        {
-          "title": "12 Dots",
-          "value": "12"
-        }
-      ]
-    },
-    {
-      "name": "decimalPlaces",
-      "type": "dropdown",
-      "required": false,
-      "title": "Decimal Places",
-      "description": "Choose how percentages are displayed.",
-      "default": "0",
-      "data": [
-        {
-          "title": "Whole Number (94%)",
-          "value": "0"
-        },
-        {
-          "title": "One Decimal Place (94.5%)",
-          "value": "1"
-        }
-      ]
-    },
     {
       "name": "weekStandard",
       "type": "dropdown",

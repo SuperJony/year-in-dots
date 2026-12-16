@@ -10,20 +10,21 @@ import {
 } from "@raycast/api";
 import { useLocalDate } from "../hooks/use-local-date";
 import {
-  buildDotBar,
+  buildMonthDots,
   formatChineseYearSummary,
   formatDays,
+  formatWeekRemainder,
   formatPercent,
   formatWeekNumber,
   formatWeekStarts,
   formatYearSummary,
-  getYearProgressMetrics,
+  getCalendarMetrics,
 } from "../lib/date-progress";
-import { buildMiniDotMatrixIcon, buildQuarterDotIcon } from "../lib/dot-matrix-svg";
-import { getParsedPreferences } from "../lib/preferences";
+import { buildMonthDotIcon, buildQuarterDotIcon } from "../lib/dot-matrix-svg";
+import { getWeekStandard } from "../lib/preferences";
 
 async function openDetailView() {
-  await launchCommand({ name: "year-progress-detail", type: LaunchType.UserInitiated });
+  await launchCommand({ name: "year-in-dots-detail", type: LaunchType.UserInitiated });
 }
 
 // Keep each tile's value on the lower line of the two-line title area.
@@ -31,22 +32,20 @@ function metricTitle(value: string): string {
   return `\u2028${value}`;
 }
 
-export default function YearProgressWidget() {
+export default function YearInDotsWidget() {
   const { now, refresh } = useLocalDate();
-  const { dotCount, decimalPlaces, weekStandard } = getParsedPreferences();
+  const weekStandard = getWeekStandard();
 
-  const metrics = getYearProgressMetrics(now, weekStandard);
-  const yearPercent = formatPercent(metrics.yearFraction, decimalPlaces);
-  const quarterPercent = formatPercent(metrics.quarterFraction, decimalPlaces);
-  const dotBar = [...buildDotBar(metrics.yearFraction, dotCount)].join("\u200a");
-  const summaryEn = formatYearSummary(metrics, decimalPlaces);
-  const summaryZh = formatChineseYearSummary(metrics, decimalPlaces);
+  const metrics = getCalendarMetrics(now, weekStandard);
+  const yearPercent = formatPercent(metrics.yearFraction);
+  const summaryEn = formatYearSummary(metrics);
+  const summaryZh = formatChineseYearSummary(metrics);
   const weekDescription = `${weekStandard.toUpperCase()} Week ${metrics.weekNumber} of ${metrics.totalWeeks} (${metrics.weekYear})`;
   const weekStarts = formatWeekStarts(metrics);
   const daysLeft = formatDays(metrics.daysRemaining);
-  const quarterDaysLeft = formatDays(metrics.quarterDaysRemaining);
+  const quarterDetails = `Q${metrics.quarter} ${metrics.year} · Day ${metrics.quarterDay} of ${metrics.quarterTotalDays}`;
 
-  const yearMiniIcon = buildMiniDotMatrixIcon(metrics.yearFraction);
+  const yearMiniIcon = buildMonthDotIcon(metrics.month);
   const quarterMiniIcon = buildQuarterDotIcon(metrics.quarter);
 
   return (
@@ -55,7 +54,7 @@ export default function YearProgressWidget() {
       layout={Widget.List.Layout.Tiles}
       actions={
         <ActionPanel>
-          <Action title="View Year Progress" icon={Icon.AppWindowGrid3x3} onAction={openDetailView} />
+          <Action title="View Year in Dots" icon={Icon.AppWindowGrid3x3} onAction={openDetailView} />
           <Action.CopyToClipboard title="Copy Year Summary" content={summaryEn} />
           <Action.CopyToClipboard title="Copy Year Summary in Chinese" content={summaryZh} />
           <Action title="Refresh" icon={Icon.ArrowClockwise} onAction={refresh} />
@@ -63,11 +62,11 @@ export default function YearProgressWidget() {
         </ActionPanel>
       }
     >
-      <Widget.EmptyState title="Year Progress" subtitle="Open to see your year in dots." />
+      <Widget.EmptyState title="Year in Dots" subtitle="Open to see your year in dots." />
 
       <Widget.List.Item
         id="year"
-        title={metricTitle(dotBar)}
+        title={metricTitle(buildMonthDots(metrics.month))}
         subtitle={String(metrics.year)}
         icon={{
           value: { source: yearMiniIcon },
@@ -81,7 +80,7 @@ export default function YearProgressWidget() {
         ]}
         actions={
           <ActionPanel>
-            <Action title="View Year Progress" icon={Icon.AppWindowGrid3x3} onAction={openDetailView} />
+            <Action title="View Year in Dots" icon={Icon.AppWindowGrid3x3} onAction={openDetailView} />
             <Action.CopyToClipboard title="Copy Year Summary" content={summaryEn} />
             <Action.CopyToClipboard title="Copy Year Summary in Chinese" content={summaryZh} />
             <Action title="Open Extension Preferences" icon={Icon.Gear} onAction={openExtensionPreferences} />
@@ -95,7 +94,7 @@ export default function YearProgressWidget() {
         subtitle="Day"
         icon={{
           value: { source: Icon.Calendar, tintColor: Color.Blue },
-          tooltip: `${metrics.monthName} ${metrics.dayOfMonth}, ${metrics.year}`,
+          tooltip: `${metrics.dateLabel}, ${metrics.year}`,
         }}
         accessories={[
           {
@@ -105,7 +104,7 @@ export default function YearProgressWidget() {
         ]}
         actions={
           <ActionPanel>
-            <Action title="View Year Progress" icon={Icon.AppWindowGrid3x3} onAction={openDetailView} />
+            <Action title="View Year in Dots" icon={Icon.AppWindowGrid3x3} onAction={openDetailView} />
             <Action.CopyToClipboard
               title="Copy Day of Year"
               content={`Day ${metrics.dayOfYear} of ${metrics.totalDays} (${daysLeft} left in ${metrics.year})`}
@@ -117,46 +116,37 @@ export default function YearProgressWidget() {
       <Widget.List.Item
         id="week"
         title={metricTitle(`${metrics.weekNumber} / ${metrics.totalWeeks}`)}
-        subtitle="Week"
+        subtitle={metrics.weekYear === metrics.year ? "Week" : `Week · ${metrics.weekYear}`}
         icon={{
           value: { source: Icon.Clock, tintColor: Color.Purple },
           tooltip: weekDescription,
         }}
         accessories={[
           {
-            text: `${metrics.weeksRemaining}w left`,
+            text: formatWeekRemainder(metrics),
             tooltip: weekStarts,
           },
         ]}
         actions={
           <ActionPanel>
-            <Action title="View Year Progress" icon={Icon.AppWindowGrid3x3} onAction={openDetailView} />
-            <Action.CopyToClipboard title="Copy Week Progress" content={`${weekDescription} · ${weekStarts}`} />
+            <Action title="View Year in Dots" icon={Icon.AppWindowGrid3x3} onAction={openDetailView} />
+            <Action.CopyToClipboard title="Copy Week Number" content={`${weekDescription} · ${weekStarts}`} />
           </ActionPanel>
         }
       />
 
       <Widget.List.Item
         id="quarter"
-        title={metricTitle(`Q${metrics.quarter} · ${quarterPercent}`)}
+        title={metricTitle(`Q${metrics.quarter} · ${metrics.quarterDay} / ${metrics.quarterTotalDays}`)}
         subtitle="Quarter"
         icon={{
           value: { source: quarterMiniIcon },
-          tooltip: `Q${metrics.quarter}: Day ${metrics.quarterDay} of ${metrics.quarterTotalDays}`,
+          tooltip: quarterDetails,
         }}
-        accessories={[
-          {
-            text: `${metrics.quarterDaysRemaining}d left`,
-            tooltip: `${quarterDaysLeft} remaining in Q${metrics.quarter}`,
-          },
-        ]}
         actions={
           <ActionPanel>
-            <Action title="View Year Progress" icon={Icon.AppWindowGrid3x3} onAction={openDetailView} />
-            <Action.CopyToClipboard
-              title="Copy Quarter Progress"
-              content={`Q${metrics.quarter} ${metrics.year}: ${quarterPercent} (${quarterDaysLeft} left)`}
-            />
+            <Action title="View Year in Dots" icon={Icon.AppWindowGrid3x3} onAction={openDetailView} />
+            <Action.CopyToClipboard title="Copy Quarter Details" content={quarterDetails} />
           </ActionPanel>
         }
       />

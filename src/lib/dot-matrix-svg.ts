@@ -1,4 +1,4 @@
-import { formatPercent, type YearProgressMetrics } from "./date-progress";
+import { formatPercent, type CalendarMetrics } from "./date-progress";
 
 export interface ThemedSvgSource {
   light: string;
@@ -12,81 +12,36 @@ function toSvgDataUri(svg: string): string {
   return `data:image/svg+xml;base64,${base64}`;
 }
 
-function buildMiniMatrixSvg(
-  fraction: number,
-  cols: number,
-  rows: number,
-  filledColor: string,
-  emptyColor: string,
-): string {
-  const total = cols * rows;
-  const clamped = Math.max(0, Math.min(1, fraction));
-  const filled = clamped >= 1 ? total : Math.min(total - 1, Math.max(1, Math.round(clamped * total)));
-
-  const size = 64;
-  const pad = 10;
-  const stepX = cols > 1 ? (size - pad * 2) / (cols - 1) : 0;
-  const stepY = rows > 1 ? (size - pad * 2) / (rows - 1) : 0;
-  const radius = cols >= 4 ? 4.4 : 7.5;
-
-  const circles: string[] = [];
-  let index = 0;
-  for (let r = 0; r < rows; r++) {
-    for (let c = 0; c < cols; c++) {
-      const cx = (pad + c * stepX).toFixed(1);
-      const cy = (pad + r * stepY).toFixed(1);
-      const color = index < filled ? filledColor : emptyColor;
-      circles.push(`<circle cx="${cx}" cy="${cy}" r="${radius}" fill="${color}"/>`);
-      index++;
-    }
-  }
-
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">${circles.join("")}</svg>`;
-}
-
-export function buildMiniDotMatrixIcon(fraction: number): ThemedSvgSource {
-  return {
-    light: toSvgDataUri(buildMiniMatrixSvg(fraction, 4, 4, "#111113", "#C7C7CC")),
-    dark: toSvgDataUri(buildMiniMatrixSvg(fraction, 4, 4, "#F5F5F7", "#48484A")),
-  };
-}
-
-function buildQuarterSvg(
-  quarter: 1 | 2 | 3 | 4,
-  filledColor: string,
-  currentColor: string,
-  emptyColor: string,
-): string {
-  const size = 64;
-  const coords = [
-    [20, 20],
-    [44, 20],
-    [20, 44],
-    [44, 44],
-  ] as const;
-
-  const circles = coords.map(([cx, cy], idx) => {
-    const q = idx + 1;
-    const color = q < quarter ? filledColor : q === quarter ? currentColor : emptyColor;
-    return `<circle cx="${cx}" cy="${cy}" r="9" fill="${color}"/>`;
+// Read the months in three rows of four, or the quarters in two rows of two.
+function calendarIcon(current: number, columns: number, rows: number, dark: boolean): string {
+  const past = dark ? "#F5F5F7" : "#111113";
+  const active = dark ? "#FF8A3D" : "#E85D04";
+  const future = dark ? "#48484A" : "#C7C7CC";
+  const step = 64 / columns;
+  const dots = Array.from({ length: columns * rows }, (_, i) => {
+    const x = ((i % columns) + 0.5) * step;
+    const y = 32 + (Math.floor(i / columns) - (rows - 1) / 2) * step;
+    const fill = i + 1 < current ? past : i + 1 === current ? active : future;
+    return `<circle cx="${x}" cy="${y}" r="${columns === 4 ? 5.5 : 9}" fill="${fill}"/>`;
   });
-
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">${circles.join("")}</svg>`;
+  return toSvgDataUri(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">${dots.join("")}</svg>`,
+  );
 }
 
-export function buildQuarterDotIcon(quarter: 1 | 2 | 3 | 4): ThemedSvgSource {
-  return {
-    light: toSvgDataUri(buildQuarterSvg(quarter, "#111113", "#E85D04", "#C7C7CC")),
-    dark: toSvgDataUri(buildQuarterSvg(quarter, "#F5F5F7", "#FF8A3D", "#48484A")),
-  };
+export function buildMonthDotIcon(month: number): ThemedSvgSource {
+  return { light: calendarIcon(month, 4, 3, false), dark: calendarIcon(month, 4, 3, true) };
+}
+
+export function buildQuarterDotIcon(quarter: CalendarMetrics["quarter"]): ThemedSvgSource {
+  return { light: calendarIcon(quarter, 2, 2, false), dark: calendarIcon(quarter, 2, 2, true) };
 }
 
 export function buildFullDotMatrixSvgDataUri(
-  metrics: YearProgressMetrics,
+  metrics: CalendarMetrics,
   options: {
     mode: DetailGridMode;
     appearance: "light" | "dark";
-    decimalPlaces: 0 | 1;
   },
 ): string {
   const isDark = options.appearance === "dark";
@@ -105,7 +60,7 @@ export function buildFullDotMatrixSvgDataUri(
   const headerY = 43;
   const gridTop = 70;
   const gridBottom = height - 30;
-  const percentText = formatPercent(metrics.yearFraction, options.decimalPlaces);
+  const percentText = formatPercent(metrics.yearFraction);
 
   const isDaily = options.mode === "365";
   const cols = isDaily ? 25 : 12;
