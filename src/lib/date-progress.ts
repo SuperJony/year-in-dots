@@ -126,8 +126,8 @@ export function formatPercent(fraction: number): string {
   return fraction >= 1 ? "100%" : `${Math.min(99, Math.max(0, Math.round(fraction * 100)))}%`;
 }
 
-export function buildMonthDots(month: number): string {
-  return "●".repeat(month - 1) + "🟠" + "○".repeat(12 - month);
+export function buildMonthDots(month: number) {
+  return { past: "●".repeat(month - 1), current: "●", future: "○".repeat(12 - month) };
 }
 
 export function formatDays(days: number): string {
