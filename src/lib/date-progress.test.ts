@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
-  buildMonthDots,
+  buildYearDots,
   formatWeekRemainder,
   formatChineseYearSummary,
   formatDays,
@@ -100,12 +100,28 @@ describe("date-progress calculations", () => {
     assert.equal(formatPercent(dec30.yearFraction), "99%");
   });
 
-  it("shows twelve monochrome dots with months filled through the current month", () => {
-    for (let month = 1; month <= 12; month++) {
-      const dots = buildMonthDots(month);
-      assert.equal(dots.length, 12);
-      assert.equal(dots.slice(0, month), "●".repeat(month));
-      assert.equal(dots.slice(month), "○".repeat(12 - month));
+  it("rounds annual progress to twelve dots and reserves the final dot for 100%", () => {
+    for (const [fraction, filled] of [
+      [0, 0],
+      [0.04, 0],
+      [0.05, 1],
+      [0.5, 6],
+      [0.96, 11],
+      [0.999, 11],
+      [1, 12],
+    ]) {
+      assert.equal(buildYearDots(fraction), "●".repeat(filled) + "○".repeat(12 - filled));
+    }
+  });
+
+  it("fills the last widget dot exactly when the year label shows 100% in common and leap years", () => {
+    for (const year of [2026, 2024]) {
+      for (let day = 1; day <= (isLeapYear(year) ? 366 : 365); day++) {
+        const { yearFraction } = getCalendarMetrics(new Date(year, 0, day));
+        const dots = buildYearDots(yearFraction);
+        assert.equal(dots.length, 12);
+        assert.equal(dots.endsWith("●"), formatPercent(yearFraction) === "100%");
+      }
     }
   });
 

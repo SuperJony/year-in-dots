@@ -10,7 +10,7 @@ import {
 } from "@raycast/api";
 import { useLocalDate } from "../hooks/use-local-date";
 import {
-  buildMonthDots,
+  buildYearDots,
   formatChineseYearSummary,
   formatDays,
   formatWeekRemainder,
@@ -66,7 +66,7 @@ export default function YearInDotsWidget() {
 
       <Widget.List.Item
         id="year"
-        title={metricTitle(buildMonthDots(metrics.month))}
+        title={metricTitle(buildYearDots(metrics.yearFraction))}
         subtitle={String(metrics.year)}
         icon={{
           value: { source: yearMiniIcon },

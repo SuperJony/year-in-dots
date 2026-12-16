@@ -139,8 +139,11 @@ export function formatPercent(fraction: number): string {
   return fraction >= 1 ? "100%" : `${Math.min(99, Math.max(0, Math.round(fraction * 100)))}%`;
 }
 
-export function buildMonthDots(month: number): string {
-  return "●".repeat(month) + "○".repeat(12 - month);
+export function buildYearDots(yearFraction: number): string {
+  const count = 12;
+  // Round to the nearest dot, reserving the last one for 100%.
+  const filled = yearFraction >= 1 ? count : Math.min(count - 1, Math.max(0, Math.round(yearFraction * count)));
+  return "●".repeat(filled) + "○".repeat(count - filled);
 }
 
 export function formatDays(days: number): string {
