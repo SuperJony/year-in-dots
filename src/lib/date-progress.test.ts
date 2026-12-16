@@ -13,6 +13,7 @@ import {
   watchLocalDate,
 } from "./date-progress";
 import { buildCalendarDetail, buildMonthDotIcon, buildQuarterDotIcon } from "./dot-matrix-svg";
+import { raycastIconPaths } from "./raycast-icons";
 
 describe("date-progress calculations", () => {
   it("detects leap years correctly", () => {
@@ -256,6 +257,21 @@ describe("dot-matrix SVG generators", () => {
         assert.ok(description.includes(text));
         assert.ok(svg.includes(text));
       }
+    }
+  });
+
+  it("uses Raycast's sun, clock, calendar and pie chart in sidebar order in both themes", () => {
+    const metrics = getCalendarMetrics(new Date(2026, 11, 17));
+    const { Sun, Clock, Calendar, PieChart } = raycastIconPaths;
+    for (const appearance of ["light", "dark"] as const) {
+      const { uri } = buildCalendarDetail(metrics, appearance);
+      const svg = Buffer.from(uri.split(",")[1], "base64").toString();
+      const paths = [...svg.matchAll(/<path [^>]*fill-rule="evenodd" d="([^"]+)"/g)];
+      assert.deepEqual(
+        paths.map((match) => match[1]),
+        [Sun, Clock, Calendar, PieChart],
+      );
+      assert.ok(paths[3][0].includes(appearance === "dark" ? "#62CD9C" : "#168464"));
     }
   });
 

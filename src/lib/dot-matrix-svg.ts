@@ -1,4 +1,5 @@
 import { formatPercent, formatWeekRemainder, type CalendarMetrics } from "./date-progress";
+import { raycastIconPaths } from "./raycast-icons";
 
 export interface ThemedSvgSource {
   light: string;
@@ -72,14 +73,6 @@ function calendarDots(metrics: CalendarMetrics, dark: boolean) {
   }).join("");
 }
 
-const ring = "M0 -6.2a6.2 6.2 0 1 1 0 12.4a6.2 6.2 0 1 1 0 -12.4";
-const icons = [
-  '<path d="M0 -3.5a3.5 3.5 0 1 1 0 7a3.5 3.5 0 1 1 0 -7M0 -7v1.5M0 7v-1.5M-7 0h1.5M7 0h-1.5M-5 -5l1.1 1.1M5 5L3.9 3.9M-5 5l1.1 -1.1M5 -5L3.9 -3.9"/>',
-  `<path d="${ring} M0 -3.5V0L2.6 2.5"/>`,
-  '<rect x="-6.2" y="-5.5" width="12.4" height="11.6" rx="2"/><path d="M-3.5 -6.7v2M3.5 -6.7v2M-6 -2h12"/>',
-  `<path opacity=".3" d="${ring}"/><path d="M0 -6.2A6.2 6.2 0 0 1 4.4 4.4"/>`,
-];
-
 export function buildCalendarDetail(metrics: CalendarMetrics, appearance: "light" | "dark") {
   const dark = appearance === "dark";
   const fg = dark ? "#F5F5F7" : "#18181B";
@@ -92,21 +85,31 @@ export function buildCalendarDetail(metrics: CalendarMetrics, appearance: "light
     [
       metrics.isLeapYear ? "Day of Year · Leap Year" : "Day of Year",
       `${metrics.dayOfYear} of ${metrics.totalDays} · ${metrics.daysRemaining}d left`,
+      raycastIconPaths.Sun,
     ],
     [
       `Week (${metrics.weekStandard.toUpperCase()}${weekYear})`,
       `${metrics.weekNumber} of ${metrics.totalWeeks} · ${formatWeekRemainder(metrics)}`,
+      raycastIconPaths.Clock,
     ],
-    ["Month", `${metrics.monthName.slice(0, 3)} · Day ${metrics.dayOfMonth} of ${metrics.monthTotalDays}`],
-    ["Quarter", `Q${metrics.quarter} · Day ${metrics.quarterDay} of ${metrics.quarterTotalDays}`],
+    [
+      "Month",
+      `${metrics.monthName.slice(0, 3)} · Day ${metrics.dayOfMonth} of ${metrics.monthTotalDays}`,
+      raycastIconPaths.Calendar,
+    ],
+    [
+      "Quarter",
+      `Q${metrics.quarter} · Day ${metrics.quarterDay} of ${metrics.quarterTotalDays}`,
+      raycastIconPaths.PieChart,
+    ],
   ];
   const dateY = 48;
   const sidebar = rows
-    .map(([label, value], i) => {
+    .map(([label, value, iconPath], i) => {
       const y = dateY + dateGap + 9 + i * rowStep;
       return `<g transform="translate(486 ${y})">
       <text font-size="11.6" font-weight="550" fill="${muted}">${label}</text>
-      <g transform="translate(8 19)" stroke="${colors[i]}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none">${icons[i]}</g>
+      <path transform="translate(0 11)" fill="${colors[i]}" fill-rule="evenodd" d="${iconPath}"/>
       <text x="22" y="23.5" font-size="13.5" font-weight="530">${value}</text>
     </g>`;
     })
