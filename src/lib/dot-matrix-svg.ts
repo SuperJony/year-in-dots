@@ -38,12 +38,13 @@ export function buildQuarterDotIcon(quarter: CalendarMetrics["quarter"]): Themed
 }
 
 const cardWidth = 452;
-const cardHeight = 332;
+// Leave room for the Markdown image margins in Raycast's Detail view.
+const cardHeight = 316;
 const paddingX = 30;
 const paddingY = 28;
 const headingHeight = 16;
 const headingGap = 24;
-const dateGap = 64;
+const dateGap = 48;
 const rowStep = 56;
 
 function calendarDots(metrics: CalendarMetrics, mode: DetailGridMode, dark: boolean) {
