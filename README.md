@@ -12,9 +12,9 @@ Press **⌘G** to switch between the daily calendar and a compact 12 × 12 view.
 
 Add **Year in Dots** in Raycast’s **Manage Widgets**. At full width, all four tiles are visible. In a narrower layout, page through them. Select a tile to open the calendar or copy its details.
 
-![Year in Dots showing the current month in orange, day of year, week number, and day of the quarter](media/widget.png)
+![Year in Dots with twelve month dots, day of year, week number, and day of the quarter](media/widget.png)
 
-The twelve dots on the year tile run from January to December. The orange dot marks the current month. The percentage counts calendar days, including today. Days left start tomorrow.
+The twelve dots on the year tile run from January to December. Filled dots include the current month, which also appears in orange in the small calendar icon. The percentage counts calendar days, including today. Days left start tomorrow.
 
 ## Week numbering
 

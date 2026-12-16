@@ -87,13 +87,12 @@ describe("date-progress calculations", () => {
     assert.equal(formatPercent(dec30.yearFraction), "99%");
   });
 
-  it("marks the current month in orange for all twelve calendar months", () => {
+  it("shows twelve monochrome dots with months filled through the current month", () => {
     for (let month = 1; month <= 12; month++) {
-      const dots = [...buildMonthDots(month)];
+      const dots = buildMonthDots(month);
       assert.equal(dots.length, 12);
-      assert.equal(dots[month - 1], "🟠");
-      assert.equal(dots.slice(0, month - 1).join(""), "●".repeat(month - 1));
-      assert.equal(dots.slice(month).join(""), "○".repeat(12 - month));
+      assert.equal(dots.slice(0, month), "●".repeat(month));
+      assert.equal(dots.slice(month), "○".repeat(12 - month));
     }
   });
 

@@ -127,7 +127,7 @@ export function formatPercent(fraction: number): string {
 }
 
 export function buildMonthDots(month: number): string {
-  return "●".repeat(month - 1) + "🟠" + "○".repeat(12 - month);
+  return "●".repeat(month) + "○".repeat(12 - month);
 }
 
 export function formatDays(days: number): string {
