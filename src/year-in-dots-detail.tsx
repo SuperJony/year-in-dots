@@ -20,6 +20,10 @@ import {
 import { buildFullDotMatrixSvgDataUri, type DetailGridMode } from "./lib/dot-matrix-svg";
 import { getWeekStandard } from "./lib/preferences";
 
+// Raycast top-aligns metadata. Three label line heights center these five
+// fields alongside the fixed-height calendar in both grid modes.
+const sidebarInset = "\u2028".repeat(3);
+
 export default function YearInDotsDetailCommand() {
   const [gridMode, setGridMode] = useState<DetailGridMode>("365");
   const { now } = useLocalDate();
@@ -45,7 +49,7 @@ export default function YearInDotsDetailCommand() {
       markdown={markdown}
       metadata={
         <Detail.Metadata>
-          <Detail.Metadata.Label title={`Year in Dots · ${viewLabel}`} text={metrics.dateLabel} />
+          <Detail.Metadata.Label title={`${sidebarInset}Year in Dots · ${viewLabel}`} text={metrics.dateLabel} />
           <Detail.Metadata.Label
             title={metrics.isLeapYear ? "Day of Year · Leap Year" : "Day of Year"}
             text={`${metrics.dayOfYear} of ${metrics.totalDays}`}
