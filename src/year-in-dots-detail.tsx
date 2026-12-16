@@ -1,7 +1,7 @@
-import { Action, ActionPanel, Detail, Icon, Keyboard, environment, openExtensionPreferences } from "@raycast/api";
+import { Action, ActionPanel, Detail, Icon, environment, openExtensionPreferences } from "@raycast/api";
 import { useState } from "react";
 import { useLocalDate } from "./hooks/use-local-date";
-import { formatChineseYearSummary, formatYearSummary, getCalendarMetrics } from "./lib/date-progress";
+import { formatYearSummary, getCalendarMetrics } from "./lib/date-progress";
 import { buildCalendarDetail, type DetailGridMode } from "./lib/dot-matrix-svg";
 import { getWeekStandard } from "./lib/preferences";
 
@@ -10,8 +10,6 @@ export default function YearInDotsDetailCommand() {
   const { now } = useLocalDate();
   const weekStandard = getWeekStandard();
   const metrics = getCalendarMetrics(now, weekStandard);
-  const summaryEn = formatYearSummary(metrics);
-  const summaryZh = formatChineseYearSummary(metrics);
 
   const { uri, description } = buildCalendarDetail(metrics, { mode: gridMode, appearance: environment.appearance });
 
@@ -26,12 +24,7 @@ export default function YearInDotsDetailCommand() {
             shortcut={{ modifiers: ["cmd"], key: "g" }}
             onAction={() => setGridMode((prev) => (prev === "365" ? "144" : "365"))}
           />
-          <Action.CopyToClipboard title="Copy Year Summary" content={summaryEn} />
-          <Action.CopyToClipboard
-            title="Copy Year Summary in Chinese"
-            content={summaryZh}
-            shortcut={Keyboard.Shortcut.Common.Copy}
-          />
+          <Action.CopyToClipboard title="Copy Year Summary" content={formatYearSummary(metrics)} />
           <Action title="Open Extension Preferences" icon={Icon.Gear} onAction={openExtensionPreferences} />
         </ActionPanel>
       }

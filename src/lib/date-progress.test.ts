@@ -3,7 +3,6 @@ import { describe, it } from "node:test";
 import {
   buildYearDots,
   formatWeekRemainder,
-  formatChineseYearSummary,
   formatDays,
   formatPercent,
   formatWeekStarts,
@@ -77,7 +76,6 @@ describe("date-progress calculations", () => {
     assert.equal(sunday.weekYear, 2024);
     const lastDay = getCalendarMetrics(new Date(2024, 11, 31), "iso");
     assert.match(formatYearSummary(lastDay), /2024 · Day 366 of 366.*Week 1 of 52 \(ISO 2025\)/);
-    assert.match(formatChineseYearSummary(lastDay), /2024 年.*2025 年第 1 \/ 52 周/);
   });
 
   it("handles leap year boundaries (2024-02-29 and 2024-12-31)", () => {
@@ -154,10 +152,9 @@ describe("date-progress calculations", () => {
     );
   });
 
-  it("copies calendar details without percentages in both languages", () => {
+  it("copies calendar details without percentages", () => {
     const metrics = getCalendarMetrics(new Date(2026, 11, 16));
     assert.equal(formatYearSummary(metrics), "2026 · Day 350 of 365 · 15 days left · Week 51 of 53 · Q4");
-    assert.equal(formatChineseYearSummary(metrics), "2026 年｜第 350 / 365 天｜剩余 15 天｜第 51 / 53 周｜第四季度");
   });
 
   it("computes positive milliseconds until next local midnight", () => {

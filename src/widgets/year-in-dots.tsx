@@ -11,7 +11,6 @@ import {
 import { useLocalDate } from "../hooks/use-local-date";
 import {
   buildYearDots,
-  formatChineseYearSummary,
   formatDays,
   formatWeekRemainder,
   formatPercent,
@@ -38,8 +37,7 @@ export default function YearInDotsWidget() {
 
   const metrics = getCalendarMetrics(now, weekStandard);
   const yearPercent = formatPercent(metrics.yearFraction);
-  const summaryEn = formatYearSummary(metrics);
-  const summaryZh = formatChineseYearSummary(metrics);
+  const summary = formatYearSummary(metrics);
   const weekDescription = `${weekStandard.toUpperCase()} Week ${metrics.weekNumber} of ${metrics.totalWeeks} (${metrics.weekYear})`;
   const weekStarts = formatWeekStarts(metrics);
   const daysLeft = formatDays(metrics.daysRemaining);
@@ -55,8 +53,7 @@ export default function YearInDotsWidget() {
       actions={
         <ActionPanel>
           <Action title="View Calendar" icon={Icon.AppWindowGrid3x3} onAction={openDetailView} />
-          <Action.CopyToClipboard title="Copy Year Summary" content={summaryEn} />
-          <Action.CopyToClipboard title="Copy Year Summary in Chinese" content={summaryZh} />
+          <Action.CopyToClipboard title="Copy Year Summary" content={summary} />
           <Action title="Refresh" icon={Icon.ArrowClockwise} onAction={refresh} />
           <Action title="Open Extension Preferences" icon={Icon.Gear} onAction={openExtensionPreferences} />
         </ActionPanel>
@@ -70,7 +67,7 @@ export default function YearInDotsWidget() {
         subtitle={String(metrics.year)}
         icon={{
           value: { source: yearMiniIcon },
-          tooltip: summaryEn,
+          tooltip: summary,
         }}
         accessories={[
           {
@@ -81,8 +78,7 @@ export default function YearInDotsWidget() {
         actions={
           <ActionPanel>
             <Action title="View Calendar" icon={Icon.AppWindowGrid3x3} onAction={openDetailView} />
-            <Action.CopyToClipboard title="Copy Year Summary" content={summaryEn} />
-            <Action.CopyToClipboard title="Copy Year Summary in Chinese" content={summaryZh} />
+            <Action.CopyToClipboard title="Copy Year Summary" content={summary} />
             <Action title="Open Extension Preferences" icon={Icon.Gear} onAction={openExtensionPreferences} />
           </ActionPanel>
         }

@@ -173,12 +173,6 @@ export function formatYearSummary(metrics: CalendarMetrics): string {
   return `${metrics.year} · Day ${metrics.dayOfYear} of ${metrics.totalDays} · ${formatDays(metrics.daysRemaining)} left · Week ${metrics.weekNumber} of ${metrics.totalWeeks}${weekYear} · Q${metrics.quarter}`;
 }
 
-export function formatChineseYearSummary(metrics: CalendarMetrics): string {
-  const weekYear = metrics.weekYear === metrics.year ? "" : `${metrics.weekYear} 年`;
-  const quarter = ["一", "二", "三", "四"][metrics.quarter - 1];
-  return `${metrics.year} 年｜第 ${metrics.dayOfYear} / ${metrics.totalDays} 天｜剩余 ${metrics.daysRemaining} 天｜${weekYear}第 ${metrics.weekNumber} / ${metrics.totalWeeks} 周｜第${quarter}季度`;
-}
-
 export function msUntilNextLocalMidnight(now: Date = new Date()): number {
   const nextMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 1, 0);
   return Math.max(1_000, nextMidnight.getTime() - now.getTime());
