@@ -94,10 +94,10 @@ function monthlyGrid(metrics: CalendarMetrics, colors: DotColors, muted: string)
   return months
     .map((label, index) => {
       const month = index + 1;
-      const y = 40 + index * 19.25;
+      const y = 40 + index * 18.5;
       const fill = month === metrics.month ? colors.today : muted;
       const dots = Array.from({ length: daysInMonth(metrics.year, month) }, (_, column) =>
-        dayDot(++dayOfYear, metrics.dayOfYear, 56 + column * 21.4, y, 6, colors),
+        dayDot(++dayOfYear, metrics.dayOfYear, 56 + column * 21.4, y, 5.25, colors),
       );
       return `<text x="8" y="${y + 4}" font-size="12" font-weight="550" fill="${fill}">${label}</text>${dots.join("")}`;
     })
@@ -167,7 +167,7 @@ export function buildCalendarDetail(
       <text x="708" y="18" text-anchor="end">${percent}</text>
     </g>
     ${monthlyGrid(metrics, dots, muted)}
-    <path d="M8 270H708" stroke="${dark ? "#555558" : "#CECED2"}"/>`
+    <path d="M8 265H708" stroke="${dark ? "#555558" : "#CECED2"}"/>`
     : `
     <rect x=".65" y=".65" width="${cardWidth - 1.3}" height="${cardHeight - 1.3}" rx="23" fill="${dark ? "#1C1C1E" : "#FFFFFF"}" stroke="${edge}" stroke-width="1.25"/>
     <g font-size="20" font-weight="650">
