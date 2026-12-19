@@ -194,6 +194,68 @@ describe("date-progress calculations", () => {
 });
 
 describe("dot-matrix SVG generators", () => {
+  it("aligns dates by day of month and highlights today's row and dot", () => {
+    for (const [date, appearance, accent, february] of [
+      ["2026-12-17", "dark", "#FF8A3D", 28],
+      ["2024-02-29", "light", "#E85D04", 29],
+      ["2024-03-01", "dark", "#FF8A3D", 29],
+      ["2100-03-01", "light", "#E85D04", 28],
+    ] as const) {
+      const metrics = getCalendarMetrics(new Date(`${date}T12:00:00`));
+      const { uri, description } = buildCalendarDetail(metrics, appearance, "monthly");
+      const svg = Buffer.from(uri.split(",")[1], "base64").toString();
+      assert.match(svg, /viewBox="0 0 716 316"/);
+      assert.ok(description.includes("Monthly Grid"));
+      assert.ok(svg.includes(`>${metrics.dateLabel}</text>`));
+      const labels = [...svg.matchAll(/<text [^>]*fill="([^"]+)">([A-Z][a-z]{2})<\/text>/g)];
+      assert.equal(labels.map((label) => label[2]).join(" "), "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec");
+      assert.deepEqual(
+        labels.filter((label) => label[1] === accent).map((label) => label[2]),
+        [metrics.monthName.slice(0, 3)],
+      );
+
+      const dots = [...svg.matchAll(/<circle cx="([^"]+)" cy="([^"]+)" [^>]*fill="([^"]+)"/g)];
+      const rowYs = [...new Set(dots.map((dot) => dot[2]))];
+      const rows = rowYs.map((y) => dots.filter((dot) => dot[2] === y));
+      assert.deepEqual(
+        rows.map((row) => row.length),
+        [31, february, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31],
+      );
+      const columns = rows[0].map((dot) => dot[1]);
+      assert.equal(new Set(columns).size, 31);
+      for (const row of rows) {
+        assert.deepEqual(
+          row.map((dot) => dot[1]),
+          columns.slice(0, row.length),
+        );
+      }
+      assert.deepEqual(
+        dots.filter((dot) => dot[3] === accent),
+        [rows[metrics.month - 1][metrics.dayOfMonth - 1]],
+      );
+    }
+  });
+
+  it("moves the same four daily statistics below the monthly grid, including across ISO week-years", () => {
+    for (const standard of ["iso", "us"] as const) {
+      const metrics = getCalendarMetrics(new Date(2027, 0, 1), standard);
+      const { description, uri } = buildCalendarDetail(metrics, "dark", "monthly");
+      const daily = buildCalendarDetail(metrics, "dark");
+      assert.equal(description, daily.description.replace("Daily Grid", "Monthly Grid"));
+      const svg = Buffer.from(uri.split(",")[1], "base64").toString();
+      const footer = [...svg.matchAll(/<g transform="translate\((\d+) (\d+)\)">/g)];
+      assert.equal(footer.length, 4);
+      assert.equal(new Set(footer.map((group) => group[2])).size, 1);
+      assert.ok(Number(footer[0][2]) > Number([...svg.matchAll(/cy="([\d.]+)"/g)].at(-1)?.[1]));
+      const positions = footer.map((group) => Number(group[1]));
+      assert.deepEqual(
+        positions,
+        positions.toSorted((a, b) => a - b),
+      );
+      assert.ok(svg.includes(standard === "iso" ? "53 of 53 · 52 Mondays left" : "1 of 53 · 52w left"));
+    }
+  });
+
   it("keeps one dot per day inside the grid padding in common and leap years", () => {
     for (const year of [2026, 2024]) {
       const metrics = getCalendarMetrics(new Date(year, 11, 31));
