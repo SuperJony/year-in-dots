@@ -108,7 +108,7 @@ function monthlyGrid(metrics: CalendarMetrics, colors: DotColors, muted: string)
       const dots = Array.from({ length: daysInMonth(metrics.year, month) }, (_, column) =>
         dayDot(++dayOfYear, metrics.dayOfYear, firstX + column * dx, y, radius, colors),
       );
-      return `<text x="8" y="${y + 4}" font-size="12" font-weight="550" fill="${fill}">${label}</text>${dots.join("")}`;
+      return `<text x="8" y="${y + 4}" font-family="ui-monospace, Menlo, monospace" font-size="12" font-weight="550" fill="${fill}">${label}</text>${dots.join("")}`;
     })
     .join("");
 }
