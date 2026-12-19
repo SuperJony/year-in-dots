@@ -207,11 +207,11 @@ describe("dot-matrix SVG generators", () => {
       assert.match(svg, /viewBox="0 0 716 316"/);
       assert.ok(description.includes("Monthly Grid"));
       assert.ok(svg.includes(`>${metrics.dateLabel}</text>`));
-      const labels = [...svg.matchAll(/<text [^>]*fill="([^"]+)">([A-Z][a-z]{2})<\/text>/g)];
-      assert.equal(labels.map((label) => label[2]).join(" "), "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec");
+      const labels = [...svg.matchAll(/<text [^>]*fill="([^"]+)">([A-Z]{3})<\/text>/g)];
+      assert.equal(labels.map((label) => label[2]).join(" "), "JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC");
       assert.deepEqual(
         labels.filter((label) => label[1] === accent).map((label) => label[2]),
-        [metrics.monthName.slice(0, 3)],
+        [metrics.monthName.slice(0, 3).toUpperCase()],
       );
 
       const dots = [...svg.matchAll(/<circle cx="([^"]+)" cy="([^"]+)" [^>]*fill="([^"]+)"/g)];
@@ -234,6 +234,22 @@ describe("dot-matrix SVG generators", () => {
         [rows[metrics.month - 1][metrics.dayOfMonth - 1]],
       );
     }
+  });
+
+  it("fits the monthly dots between the heading and divider and keeps the daily statistic spacing", () => {
+    const metrics = getCalendarMetrics(new Date(2026, 11, 19));
+    const render = (layout: "daily" | "monthly") =>
+      Buffer.from(buildCalendarDetail(metrics, "dark", layout).uri.split(",")[1], "base64").toString();
+    const svg = render("monthly");
+    const dots = [...svg.matchAll(/<circle cx="([\d.]+)" cy="([\d.]+)" r="([\d.]+)"/g)];
+    assert.deepEqual(dots[0].slice(1).map(Number), [55.5, 43, 5]);
+    assert.deepEqual(dots.at(-1)?.slice(1).map(Number), [698.25, 236, 5]);
+    assert.ok(svg.includes('d="M8 261H708"'));
+    assert.ok(svg.includes('transform="translate(8 288)"'));
+    assert.ok(svg.includes("Dec · Day 19 of 31"));
+    const offsets = (s: string) => [...s.matchAll(/<text x="22" y="([\d.]+)"/g)].map((match) => Number(match[1]));
+    assert.deepEqual(offsets(svg), [23.5, 23.5, 23.5, 23.5]);
+    assert.deepEqual(offsets(svg), offsets(render("daily")));
   });
 
   it("moves the same four daily statistics below the monthly grid, including across ISO week-years", () => {

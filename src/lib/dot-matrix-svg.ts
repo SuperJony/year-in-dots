@@ -87,17 +87,26 @@ function calendarDots(metrics: CalendarMetrics, colors: DotColors) {
   }).join("");
 }
 
-const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const months = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+const monthlyHeaderY = 18;
+const monthlyFooterY = 288;
+// Allow 9 pt for the label above its baseline and 18 pt of space below the divider.
+const dividerY = monthlyFooterY - 9 - 18;
 
 function monthlyGrid(metrics: CalendarMetrics, colors: DotColors, muted: string) {
+  const radius = 5;
+  const firstX = 8 + 24 + 18.5 + radius; // Left margin, month label, gap, then half a dot.
+  const firstY = monthlyHeaderY + 20 + radius;
+  const dx = (703.25 - radius - firstX) / 30;
+  const dy = (dividerY - 20 - radius - firstY) / (months.length - 1);
   let dayOfYear = 0;
   return months
     .map((label, index) => {
       const month = index + 1;
-      const y = 40 + index * 18.5;
+      const y = firstY + index * dy;
       const fill = month === metrics.month ? colors.today : muted;
       const dots = Array.from({ length: daysInMonth(metrics.year, month) }, (_, column) =>
-        dayDot(++dayOfYear, metrics.dayOfYear, 56 + column * 21.4, y, 5.25, colors),
+        dayDot(++dayOfYear, metrics.dayOfYear, firstX + column * dx, y, radius, colors),
       );
       return `<text x="8" y="${y + 4}" font-size="12" font-weight="550" fill="${fill}">${label}</text>${dots.join("")}`;
     })
@@ -150,7 +159,7 @@ export function buildCalendarDetail(
   const stats = rows
     .map(([label, value, iconPath], i) => {
       const x = monthly ? footerX[i] : 486;
-      const y = monthly ? 288 : dateY + dateGap + 9 + i * rowStep;
+      const y = monthly ? monthlyFooterY : dateY + dateGap + 9 + i * rowStep;
       return `<g transform="translate(${x} ${y})">
       <text font-size="11.6" font-weight="550" fill="${muted}">${label}</text>
       <path transform="translate(0 11)" fill="${colors[i]}" fill-rule="evenodd" d="${iconPath}"/>
@@ -162,12 +171,12 @@ export function buildCalendarDetail(
   const grid = monthly
     ? `
     <g font-size="21" font-weight="650">
-      <text x="8" y="18">${metrics.year}</text>
-      <text x="358" y="17" text-anchor="middle" font-size="15" font-weight="550">${metrics.dateLabel}</text>
-      <text x="708" y="18" text-anchor="end">${percent}</text>
+      <text x="8" y="${monthlyHeaderY}">${metrics.year}</text>
+      <text x="358" y="${monthlyHeaderY - 1}" text-anchor="middle" font-size="15" font-weight="550">${metrics.dateLabel}</text>
+      <text x="708" y="${monthlyHeaderY}" text-anchor="end">${percent}</text>
     </g>
     ${monthlyGrid(metrics, dots, muted)}
-    <path d="M8 265H708" stroke="${edge}"/>`
+    <path d="M8 ${dividerY}H708" stroke="${edge}"/>`
     : `
     <rect x=".65" y=".65" width="${cardWidth - 1.3}" height="${cardHeight - 1.3}" rx="23" fill="${dark ? "#1C1C1E" : "#FFFFFF"}" stroke="${edge}" stroke-width="1.25"/>
     <g font-size="20" font-weight="650">
