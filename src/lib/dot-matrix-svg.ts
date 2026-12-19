@@ -167,7 +167,7 @@ export function buildCalendarDetail(
       <text x="708" y="18" text-anchor="end">${percent}</text>
     </g>
     ${monthlyGrid(metrics, dots, muted)}
-    <path d="M8 265H708" stroke="${dark ? "#555558" : "#CECED2"}"/>`
+    <path d="M8 265H708" stroke="${edge}"/>`
     : `
     <rect x=".65" y=".65" width="${cardWidth - 1.3}" height="${cardHeight - 1.3}" rx="23" fill="${dark ? "#1C1C1E" : "#FFFFFF"}" stroke="${edge}" stroke-width="1.25"/>
     <g font-size="20" font-weight="650">
